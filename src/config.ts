@@ -1,0 +1,30 @@
+// PLACEHOLDER: todos los valores de este fichero son de ejemplo hasta que
+// se aporten los reales (fecha de inicio, centro del mapa, paleta...).
+
+/** Día 1 del calendario (ISO, hora local). El aniversario es el día 12. */
+export const START_DATE = '2026-11-01'
+
+/** [lng, lat]. PLACEHOLDER: Alhambra (Granada), elegida porque tiene relieve para probar el terreno. */
+export const MAP_CENTER: [number, number] = [-3.5886, 37.1768]
+export const MAP_ZOOM = 15.5
+export const MAP_PITCH = 65
+export const MAP_BEARING = -20
+
+/** Límites para que el mapa no se pierda: zoom y desplazamiento máximo desde el centro (en grados). */
+export const MAP_MIN_ZOOM = 12.5
+export const MAP_MAX_ZOOM = 19
+export const MAP_MAX_PITCH = 80
+export const MAP_MAX_PAN_DEG = 0.12
+
+export const TERRAIN_EXAGGERATION = 1.3
+
+/** Query param que activa el modo preview (ver los 12 meses sin esperar). Poco obvio a propósito. */
+export const PREVIEW_PARAM = 'luna'
+
+/** Fecha de desbloqueo (ISO yyyy-mm-dd) del mes `id` (1..12): START_DATE + (id - 1) días. */
+export function unlockDate(id: number): string {
+  const [y, m, d] = START_DATE.split('-').map(Number) as [number, number, number]
+  // Date.UTC evita desfases por zona horaria / horario de verano
+  const date = new Date(Date.UTC(y, m - 1, d + id - 1))
+  return date.toISOString().slice(0, 10)
+}
