@@ -4,17 +4,21 @@
 /** Día 1 del calendario (ISO, hora local). El aniversario es el día 12. */
 export const START_DATE = '2026-11-01'
 
-/** [lng, lat]. PLACEHOLDER: Alhambra (Granada), elegida porque tiene relieve para probar el terreno. */
-export const MAP_CENTER: [number, number] = [-3.5886, 37.1768]
+/** [lng, lat]. PLACEHOLDER: centro aproximado de Algete (Madrid); falta el punto exacto. */
+export const MAP_CENTER: [number, number] = [-3.4975, 40.5972]
 export const MAP_ZOOM = 15.5
 export const MAP_PITCH = 65
 export const MAP_BEARING = -20
 
-/** Límites para que el mapa no se pierda: zoom y desplazamiento máximo desde el centro (en grados). */
-export const MAP_MIN_ZOOM = 12.5
+/**
+ * Límites de cámara para que el mapa no se pierda. El desplazamiento se limita a la caja que
+ * contiene todos los hitos más este margen (en grados), porque hay uno en Sevilla (~417 km en línea recta desde Algete).
+ * El zoom mínimo real lo acaba marcando esa caja: no se puede alejar más de lo que cabe en ella.
+ */
+export const MAP_BOUNDS_PADDING_DEG = 0.12
+export const MAP_MIN_ZOOM = 5
 export const MAP_MAX_ZOOM = 19
 export const MAP_MAX_PITCH = 80
-export const MAP_MAX_PAN_DEG = 0.12
 
 export const TERRAIN_EXAGGERATION = 1.3
 
@@ -27,4 +31,15 @@ export function unlockDate(id: number): string {
   // Date.UTC evita desfases por zona horaria / horario de verano
   const date = new Date(Date.UTC(y, m - 1, d + id - 1))
   return date.toISOString().slice(0, 10)
+}
+
+/**
+ * Día de hoy en ISO yyyy-mm-dd según la hora LOCAL del dispositivo (no UTC: a las 00:30 en
+ * España el día ya es el siguiente aunque en UTC sea el anterior). Al ser ISO, se compara
+ * con `<=` como texto.
+ */
+export function todayISO(now: Date = new Date()): string {
+  const mm = String(now.getMonth() + 1).padStart(2, '0')
+  const dd = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${mm}-${dd}`
 }

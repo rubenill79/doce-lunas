@@ -15,7 +15,11 @@ let map: MapboxMap | null = null
 
 onMounted(() => {
   if (!token || !container.value) return
-  const m = createMap(container.value, token)
+  const m = createMap(
+    container.value,
+    token,
+    MONTHS.map((month) => month.coords),
+  )
   map = m
   m.on('style.load', () => {
     enableTerrain(m)

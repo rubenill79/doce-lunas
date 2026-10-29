@@ -32,34 +32,40 @@ function nearCenter(eastM: number, northM: number): [number, number] {
   return [lng + dLng, lat + dLat]
 }
 
-// PLACEHOLDER: datos de ejemplo. Fase 4 los ampliará a los 12 hitos reales.
+/** Atajo para los datos de ejemplo: todos usan el mismo .glb placeholder. */
+function placeholder(
+  id: number,
+  coords: [number, number],
+  model: Partial<MonthEntry['model']> = {},
+  label = '',
+): MonthEntry {
+  return {
+    id,
+    title: `Mes ${id}${label} (placeholder)`,
+    date: unlockDate(id),
+    coords,
+    text: 'Texto de ejemplo.',
+    photos: [],
+    model: { url: 'models/placeholder.glb', scale: 60, ...model },
+  }
+}
+
+// PLACEHOLDER: ubicaciones de ejemplo. Los reales los aportas tú; ya se sabe que
+// uno va en Sevilla (~417 km de Algete) y el resto por la zona de Madrid.
+// Los primeros están cerca del centro para poder probarlos sin salir de la vista inicial.
 export const MONTHS: MonthEntry[] = [
-  {
-    id: 1,
-    title: 'Mes 1 (placeholder)',
-    date: unlockDate(1),
-    coords: nearCenter(0, 0),
-    text: 'Texto de ejemplo.',
-    photos: [],
-    model: { url: 'models/placeholder.glb', scale: 40 },
-  },
-  {
-    id: 2,
-    title: 'Mes 2 (placeholder)',
-    date: unlockDate(2),
-    coords: nearCenter(250, 120),
-    text: 'Texto de ejemplo.',
-    photos: [],
-    // Rotado y elevado para comprobar rotación y elevación sobre el terreno
-    model: { url: 'models/placeholder.glb', scale: 60, rotation: [0, 0, 45], elevation: 10 },
-  },
-  {
-    id: 3,
-    title: 'Mes 3 (placeholder)',
-    date: unlockDate(3),
-    coords: nearCenter(-300, -180),
-    text: 'Texto de ejemplo.',
-    photos: [],
-    model: { url: 'models/placeholder.glb', scale: 90, rotation: [0, 0, -30] },
-  },
+  placeholder(1, nearCenter(0, 0), { scale: 40 }),
+  // Rotado y elevado para comprobar rotación y elevación sobre el terreno
+  placeholder(2, nearCenter(250, 120), { rotation: [0, 0, 45], elevation: 10 }),
+  placeholder(3, nearCenter(-300, -180), { scale: 90, rotation: [0, 0, -30] }),
+  placeholder(4, nearCenter(600, -350), { rotation: [0, 0, 120] }),
+  placeholder(5, nearCenter(-700, 400), { scale: 80 }),
+  // A partir de aquí, fuera de la vista inicial: zona de Madrid (varios km)
+  placeholder(6, nearCenter(4000, 2500), { scale: 150 }),
+  placeholder(7, [-5.9926, 37.3861], { scale: 150 }, ' · Sevilla'),
+  placeholder(8, nearCenter(-6500, -3000), { scale: 150 }),
+  placeholder(9, nearCenter(9000, -6000), { scale: 150 }),
+  placeholder(10, nearCenter(-12000, 8000), { scale: 150 }),
+  placeholder(11, nearCenter(15000, 3000), { scale: 150 }),
+  placeholder(12, nearCenter(-17000, -19000), { scale: 150 }),
 ]
