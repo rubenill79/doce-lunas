@@ -1,4 +1,4 @@
-import type { GeoJSONSource, Map as MapboxMap, ModelLayerSpecification, Point } from 'mapbox-gl'
+import type { GeoJSONSource, Map as MapboxMap, ModelLayerSpecification, Point, PointLike } from 'mapbox-gl'
 import type { LngLat, ModelSpec } from '@/data/months'
 
 // Modelos 3D sobre el mapa con la capa `model` nativa (mapbox-gl >= 3.x).
@@ -122,10 +122,15 @@ const TOUCH_TOLERANCE_PX = 12
 /** Clic/tap en un modelo (el de más arriba) y cursor de mano al pasar por encima. */
 export function bindModelClicks(map: MapboxMap, targets: ModelTarget[]): void {
   const hit = (point: Point, tolerance: number): { target: ModelTarget; key: string } | null => {
-    const area: [[number, number], [number, number]] = [
-      [point.x - tolerance, point.y - tolerance],
-      [point.x + tolerance, point.y + tolerance],
-    ]
+    // Con tolerancia 0 hay que consultar el punto tal cual: una caja de tamaño cero es unas 500
+    // veces más lenta con terreno (~27 ms por consulta, medido), y esto corre en cada mousemove.
+    const area: PointLike | [PointLike, PointLike] =
+      tolerance > 0
+        ? [
+            [point.x - tolerance, point.y - tolerance],
+            [point.x + tolerance, point.y + tolerance],
+          ]
+        : point
     for (const target of targets) {
       const feature = map.queryRenderedFeatures(area, { layers: target.layerIds })[0]
       const key: unknown = feature?.properties?.key
