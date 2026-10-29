@@ -42,10 +42,13 @@ function absoluteUrl(url: string): string {
 function toCollection(items: PlacedModel[]): GeoJSON.FeatureCollection<GeoJSON.Point> {
   return {
     type: 'FeatureCollection',
-    features: items.map((i) => ({
+    features: items.map((i, index) => ({
       type: 'Feature',
+      // Mapbox localiza el modelo tocado por el `id` del feature: sin él el clic nunca acierta
+      // (comprobado en ejecución). Numérico y único dentro de cada fuente.
+      id: index + 1,
       geometry: { type: 'Point', coordinates: i.coords },
-      properties: { key: i.key },
+      properties: { key: i.key, id: index + 1 },
     })),
   }
 }
@@ -63,12 +66,16 @@ export function modelPaint(m: ModelSpec): NonNullable<ModelLayerSpecification['p
   }
 }
 
+/** Registra un .glb en el estilo (una sola vez) y devuelve el id para `model-id`. */
+export function ensureModel(map: MapboxMap, url: string): string {
+  const key = modelKey(url)
+  if (!map.hasModel(key)) map.addModel(key, absoluteUrl(url))
+  return key
+}
+
 /** Registra los .glb y crea la fuente y una capa por elemento. Llamar tras `style.load`. */
 export function addPlacedModels(map: MapboxMap, group: ModelGroup, items: PlacedModel[]): string[] {
-  for (const { model } of items) {
-    const key = modelKey(model.url)
-    if (!map.hasModel(key)) map.addModel(key, absoluteUrl(model.url))
-  }
+  for (const { model } of items) ensureModel(map, model.url)
 
   map.addSource(group.sourceId, { type: 'geojson', data: toCollection(items) })
 
@@ -109,11 +116,18 @@ export interface ModelTarget {
   onSelect: (key: string) => void
 }
 
+/** Tolerancia al tocar (px CSS): un dedo no acierta con precisión sobre un modelo pequeño. */
+const TOUCH_TOLERANCE_PX = 12
+
 /** Clic/tap en un modelo (el de más arriba) y cursor de mano al pasar por encima. */
 export function bindModelClicks(map: MapboxMap, targets: ModelTarget[]): void {
-  const hit = (point: Point): { target: ModelTarget; key: string } | null => {
+  const hit = (point: Point, tolerance: number): { target: ModelTarget; key: string } | null => {
+    const area: [[number, number], [number, number]] = [
+      [point.x - tolerance, point.y - tolerance],
+      [point.x + tolerance, point.y + tolerance],
+    ]
     for (const target of targets) {
-      const feature = map.queryRenderedFeatures(point, { layers: target.layerIds })[0]
+      const feature = map.queryRenderedFeatures(area, { layers: target.layerIds })[0]
       const key: unknown = feature?.properties?.key
       if (typeof key === 'string') return { target, key }
     }
@@ -121,10 +135,11 @@ export function bindModelClicks(map: MapboxMap, targets: ModelTarget[]): void {
   }
 
   map.on('click', (e) => {
-    const found = hit(e.point)
+    const found = hit(e.point, TOUCH_TOLERANCE_PX)
     if (found) found.target.onSelect(found.key)
   })
+  // El cursor de mano es solo de ratón: ahí no hace falta tolerancia
   map.on('mousemove', (e) => {
-    map.getCanvas().style.cursor = hit(e.point) ? 'pointer' : ''
+    map.getCanvas().style.cursor = hit(e.point, 0) ? 'pointer' : ''
   })
 }

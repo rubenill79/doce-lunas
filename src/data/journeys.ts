@@ -1,4 +1,5 @@
 import type { LngLat, ModelSpec } from './months'
+import madridSevilla from './routes/madrid-sevilla.json'
 
 /** Una estación: al pulsar su objeto en el mapa aparece la opción de viajar. */
 export interface StationEntry {
@@ -22,5 +23,27 @@ export const STATIONS: StationEntry[] = [
     name: 'Sevilla-Santa Justa',
     coords: [-5.9753, 37.3922],
     model: { url: 'models/station.glb', scale: 120 },
+  },
+]
+
+/** Un trayecto en tren entre dos estaciones. Sirve en los dos sentidos: la vuelta recorre la línea al revés. */
+export interface JourneyEntry {
+  id: string
+  /** [salida de la ida, llegada de la ida] */
+  stations: [string, string]
+  /** Mes que, al desbloquearse, activa el viaje (y hace visibles sus estaciones) */
+  monthId: number
+  /** Trazado de la vía, de la primera estación a la segunda */
+  route: LngLat[]
+}
+
+export const JOURNEYS: JourneyEntry[] = [
+  {
+    id: 'madrid-sevilla',
+    stations: ['madrid-atocha', 'sevilla-santa-justa'],
+    // PLACEHOLDER: el mes 7 es el de ejemplo ubicado en Sevilla
+    monthId: 7,
+    // Vía real de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL). Ver scripts/build-route.mjs
+    route: madridSevilla.geometry.coordinates as LngLat[],
   },
 ]

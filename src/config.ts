@@ -22,6 +22,13 @@ export const MAP_MAX_PITCH = 80
 
 export const TERRAIN_EXAGGERATION = 1.3
 
+/** Viaje en tren entre estaciones: duración total, y zoom/inclinación de la vista aérea del trayecto. */
+export const JOURNEY_DURATION_S = 45
+export const JOURNEY_ZOOM = 8.2
+export const JOURNEY_PITCH = 50
+/** Largo del tren en pantalla (px CSS) durante el viaje, para que se vea igual desde cualquier zoom. */
+export const TRAIN_SCREEN_PX = 40
+
 /** Query param que activa el modo preview (ver los 12 meses sin esperar). Poco obvio a propósito. */
 export const PREVIEW_PARAM = 'luna'
 

@@ -7,11 +7,13 @@ import { enableTerrain } from '@/map/terrain'
 import { addPlacedModels, bindModelClicks, layerIdOf, updatePlacedModels } from '@/map/models'
 import type { ModelGroup, PlacedModel } from '@/map/models'
 import { mapRef } from '@/map/mapInstance'
+import { useJourneyStore } from '@/stores/journey'
 import { usePlacesStore } from '@/stores/places'
 
 const emit = defineEmits<{ select: [id: number]; selectStation: [id: string] }>()
 
 const places = usePlacesStore()
+const journey = useJourneyStore()
 const token = import.meta.env.VITE_MAPBOX_TOKEN
 const container = ref<HTMLDivElement | null>(null)
 let map: MapboxMap | null = null
@@ -25,10 +27,11 @@ const monthItems = (): PlacedModel[] =>
 const stationItems = (): PlacedModel[] =>
   places.stations.map((s) => ({ key: s.id, coords: s.coords, model: s.model }))
 
-/** Las estaciones solo se ven al editar (la lógica de cuándo aparecen llega con el viaje en tren). */
+/** Una estación se ve cuando su viaje está desbloqueado (o al editar, para poder colocarla). */
 function syncStationsVisibility(m: MapboxMap): void {
   for (const s of places.stations) {
-    m.setLayoutProperty(layerIdOf(STATIONS_GROUP, s.id), 'visibility', places.editing ? 'visible' : 'none')
+    const visible = places.editing || journey.visibleStationIds.has(s.id)
+    m.setLayoutProperty(layerIdOf(STATIONS_GROUP, s.id), 'visibility', visible ? 'visible' : 'none')
   }
 }
 
@@ -79,7 +82,7 @@ watch(
   () => map && modelsReady && updatePlacedModels(map, STATIONS_GROUP, stationItems()),
 )
 watch(
-  () => places.editing,
+  [() => places.editing, () => journey.visibleStationIds],
   () => map && modelsReady && syncStationsVisibility(map),
 )
 

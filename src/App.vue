@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted, onUnmounted } from 'vue'
 import MapView from '@/components/MapView.vue'
+import StationPrompt from '@/components/StationPrompt.vue'
 import { useCalendarStore } from '@/stores/calendar'
+import { useJourneyStore } from '@/stores/journey'
 import { usePlacesStore } from '@/stores/places'
 
 const calendar = useCalendarStore()
+const journey = useJourneyStore()
 const places = usePlacesStore()
 
 // El editor solo existe en desarrollo: en el build esta rama se elimina y el panel no se incluye
@@ -19,7 +22,8 @@ onUnmounted(() => document.removeEventListener('visibilitychange', onVisibilityC
 </script>
 
 <template>
-  <MapView @select="calendar.select" />
+  <MapView @select="calendar.select" @select-station="journey.openStation" />
+  <StationPrompt />
   <component :is="EditorPanel" v-if="EditorPanel && places.editing" />
   <!-- Aviso temporal: el panel real (MonthPanel) y el aviso de bloqueo (LockedOverlay) llegan en la fase 6 -->
   <div v-if="calendar.activeMonth" class="debug-chip" role="status">
