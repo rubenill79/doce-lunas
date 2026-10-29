@@ -49,6 +49,9 @@ export const PREVIEW_PARAM = 'luna'
 /** Query param del editor de posiciones. Solo funciona con `npm run dev`; no existe en el build. */
 export const EDITOR_PARAM = 'editar'
 
+/** TEMPORAL: query param para comparar estilos de mapa (ver map/setupMap.ts). Solo con `npm run dev`. */
+export const STYLE_PARAM = 'estilo'
+
 /** Fecha de desbloqueo (ISO yyyy-mm-dd) del mes `id` (1..12): START_DATE + (id - 1) días. */
 export function unlockDate(id: number): string {
   const [y, m, d] = START_DATE.split('-').map(Number) as [number, number, number]

@@ -1,7 +1,7 @@
 import type { ExpressionSpecification, GeoJSONSource, LngLatBoundsLike, Map as MapboxMap } from 'mapbox-gl'
 import { JOURNEY_DURATION_S, JOURNEY_PITCH, JOURNEY_ZOOM, MAP_PITCH, MAP_ZOOM, TRAIN_SCREEN_PX } from '@/config'
 import type { LngLat } from '@/data/months'
-import { ensureModel, modelPaint } from './models'
+import { ensureModel, modelPaint, modelSlot } from './models'
 import { easeInOutSine, headingAt, lerp, lerpAngle, metersPerPixel, pointAt, smoothstep } from './routeMath'
 import type { Route } from './routeMath'
 
@@ -107,6 +107,7 @@ function addJourneyLayers(map: MapboxMap, route: Route): void {
   map.addLayer({
     id: LAYER_TRAIN,
     type: 'model',
+    ...modelSlot(map),
     source: TRAIN_SOURCE,
     layout: { 'model-id': ensureModel(map, TRAIN_URL) },
     paint: modelPaint({ url: TRAIN_URL, scale: 1 }),

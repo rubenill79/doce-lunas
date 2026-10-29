@@ -66,6 +66,16 @@ export function modelPaint(m: ModelSpec): NonNullable<ModelLayerSpecification['p
   }
 }
 
+/**
+ * Slot donde van los modelos. En los estilos Standard hay que ponerlos en `middle` para que
+ * reciban su luz y sus sombras y queden bajo etiquetas y marcadores; los estilos clásicos no
+ * tienen slots y no necesitan nada. Devuelve un objeto para esparcirlo en la capa: Mapbox
+ * rechaza `slot: undefined`, la clave no debe existir.
+ */
+export function modelSlot(map: MapboxMap): { slot?: string } {
+  return map.getSlots().includes('middle') ? { slot: 'middle' } : {}
+}
+
 /** Registra un .glb en el estilo (una sola vez) y devuelve el id para `model-id`. */
 export function ensureModel(map: MapboxMap, url: string): string {
   const key = modelKey(url)
@@ -79,11 +89,13 @@ export function addPlacedModels(map: MapboxMap, group: ModelGroup, items: Placed
 
   map.addSource(group.sourceId, { type: 'geojson', data: toCollection(items) })
 
+  const slot = modelSlot(map)
   return items.map((item) => {
     const id = layerIdOf(group, item.key)
     map.addLayer({
       id,
       type: 'model',
+      ...slot,
       source: group.sourceId,
       filter: ['==', ['get', 'key'], item.key],
       layout: { 'model-id': modelKey(item.model.url) },

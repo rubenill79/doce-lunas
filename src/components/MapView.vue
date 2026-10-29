@@ -5,7 +5,7 @@ import 'mapbox-gl/dist/mapbox-gl.css'
 import { jumpToOverview } from '@/map/flyTo'
 import { createHalos } from '@/map/halos'
 import type { HaloItem, Halos } from '@/map/halos'
-import { createMap } from '@/map/setupMap'
+import { createMap, styleFromUrl } from '@/map/setupMap'
 import { enableTerrain } from '@/map/terrain'
 import { addPlacedModels, bindModelClicks, layerIdOf, updatePlacedModels } from '@/map/models'
 import type { ModelGroup, PlacedModel } from '@/map/models'
@@ -50,6 +50,7 @@ onMounted(() => {
     container.value,
     token,
     places.months.map((month) => month.coords),
+    styleFromUrl(),
   )
   map = m
   mapRef.value = m

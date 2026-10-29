@@ -17,7 +17,9 @@ export function enableTerrain(map: MapboxMap): void {
   }
   map.setTerrain({ source: DEM_SOURCE_ID, exaggeration: TERRAIN_EXAGGERATION })
 
-  if (!map.getLayer(SKY_LAYER_ID)) {
+  // Los estilos Standard (los únicos con slots) traen su propia niebla y atmósfera: un cielo
+  // propio encima la taparía
+  if (map.getSlots().length === 0 && !map.getLayer(SKY_LAYER_ID)) {
     map.addLayer({
       id: SKY_LAYER_ID,
       type: 'sky',
