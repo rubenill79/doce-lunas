@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { SHEET_PEEK_RATIO } from '@/config'
 import type { MonthEntry } from '@/data/months'
 import { formatDay } from '@/format'
@@ -8,7 +8,7 @@ import { useNavigationStore } from '@/stores/navigation'
 
 // Hoja inferior con el recuerdo del mes. Tiene tres posiciones: cerrada, a media altura (el mapa
 // sigue visible encima, con el modelo del mes) y ampliada. Se arrastra desde la cabecera.
-// La escena TresJS del modelo (fase 7) irá entre la cabecera y el texto.
+// Entre la cabecera y el texto va la escena TresJS del modelo (MonthScene).
 
 type SheetState = 'closed' | 'peek' | 'full'
 
@@ -19,6 +19,12 @@ const peekOffset = `${SHEET_HEIGHT_VH - SHEET_PEEK_RATIO * 100}dvh`
 const DRAG_THRESHOLD = 70
 const TAP_THRESHOLD = 6
 
+// Three.js y TresJS pesan mucho y solo hacen falta al abrir un recuerdo: se cargan aparte para no
+// retrasar el mapa, y se precargan con calma poco después de arrancar (no al abrir, que se notaría).
+const loadScene = () => import('@/components/MonthScene.vue')
+const MonthScene = defineAsyncComponent(loadScene)
+const PRELOAD_DELAY_MS = 4000
+
 const calendar = useCalendarStore()
 const navigation = useNavigationStore()
 
@@ -27,6 +33,13 @@ const shown = ref<MonthEntry | null>(null)
 const state = ref<SheetState>('closed')
 const dragging = ref(false)
 const dragY = ref(0)
+
+/**
+ * La escena (un segundo contexto WebGL) solo existe con la hoja abierta. Al cerrar se espera a que
+ * acabe la animación de bajada para desmontarla: así no desaparece de golpe mientras se desliza.
+ */
+const sceneMounted = ref(false)
+let unmountTimer = 0
 
 const paragraphs = computed(() => shown.value?.text.split(/\n{2,}/) ?? [])
 
@@ -45,6 +58,12 @@ watch(
   },
   { immediate: true },
 )
+
+watch(state, (current) => {
+  window.clearTimeout(unmountTimer)
+  if (current !== 'closed') sceneMounted.value = true
+  else unmountTimer = window.setTimeout(() => (sceneMounted.value = false), 500)
+})
 
 const transform = computed(() => {
   const dy = dragY.value
@@ -85,8 +104,16 @@ function onPointerUp(): void {
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape' && state.value !== 'closed') navigation.closeMonth()
 }
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+let preloadTimer = 0
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  preloadTimer = window.setTimeout(() => void loadScene(), PRELOAD_DELAY_MS)
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.clearTimeout(preloadTimer)
+  window.clearTimeout(unmountTimer)
+})
 </script>
 
 <template>
@@ -115,6 +142,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       <button type="button" class="close" aria-label="Cerrar" @pointerdown.stop @click="navigation.closeMonth()">×</button>
     </header>
 
+    <MonthScene v-if="sceneMounted && shown" :key="shown.id" :model-url="shown.model.url" />
+
     <div v-if="shown" class="body" :class="{ scrollable: state === 'full' }">
       <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
       <div v-if="shown.photos.length" class="photos">
@@ -134,7 +163,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   display: flex;
   flex-direction: column;
   border-radius: 22px 22px 0 0;
-  background: rgb(11 16 32 / 0.96);
+  /* Sólida: con algo de transparencia se leían las etiquetas del mapa a través del panel */
+  background: #0b1020;
   box-shadow: 0 -8px 36px rgb(0 0 0 / 0.5);
   transition:
     transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),

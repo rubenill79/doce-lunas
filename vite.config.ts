@@ -1,10 +1,12 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { templateCompilerOptions } from '@tresjs/core'
 import { placesPlugin } from './vite-plugins/places'
 
 export default defineConfig({
-  plugins: [vue(), placesPlugin()],
+  // templateCompilerOptions: que el compilador de Vue reconozca las etiquetas <Tres…> de la escena del panel
+  plugins: [vue(templateCompilerOptions), placesPlugin()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
