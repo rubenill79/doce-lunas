@@ -37,7 +37,7 @@ function nearCenter(eastM: number, northM: number): LngLat {
   return [lng + dLng, lat + dLat]
 }
 
-/** Atajo para los datos de ejemplo: todos usan el mismo .glb placeholder. */
+/** Atajo para los datos de ejemplo: usan el .glb placeholder salvo que `model.url` diga otro. */
 function placeholder(
   id: number,
   coords: LngLat,
@@ -59,9 +59,14 @@ function placeholder(
 // uno va en Sevilla (~417 km de Algete) y el resto por la zona de Madrid.
 // Los primeros están cerca del centro para poder probarlos sin salir de la vista inicial.
 export const MONTHS: MonthEntry[] = [
-  placeholder(1, nearCenter(0, 0), { scale: 40 }),
-  // Rotado y elevado para comprobar rotación y elevación sobre el terreno
-  placeholder(2, nearCenter(250, 120), { rotation: [0, 0, 45], elevation: 10 }),
+  // Recuerdos 1 y 2: un banco (scripts/build-bench-glb.mjs). Mide ~1,1 de largo, así que a escala 5
+  // (la de places.json) son unos 6 m. Va pegado al suelo: sin elevación.
+  // Con la posición de places.json, a la inclinación habitual (62°) un edificio de delante tapa el banco
+  {
+    ...placeholder(1, nearCenter(0, 0), { url: 'models/bench.glb', scale: 5 }),
+    camera: { zoom: 19, pitch: 45, bearing: -20 },
+  },
+  placeholder(2, nearCenter(250, 120), { url: 'models/bench.glb', scale: 5 }),
   placeholder(3, nearCenter(-300, -180), { scale: 90, rotation: [0, 0, -30] }),
   placeholder(4, nearCenter(600, -350), { rotation: [0, 0, 120] }),
   placeholder(5, nearCenter(-700, 400), { scale: 80 }),
