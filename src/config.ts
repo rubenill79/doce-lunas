@@ -22,6 +22,18 @@ export const MAP_MAX_PITCH = 80
 
 export const TERRAIN_EXAGGERATION = 1.3
 
+/**
+ * Maquetas de edificios 3D alrededor de cada sitio, visibles desde más lejos que los de Standard
+ * (que empiezan en el zoom 15 y no es ajustable; los datos de Mapbox no traen edificios por debajo).
+ * Vienen de OpenStreetMap, horneados con scripts/build-buildings.mjs. Crecen del suelo entre
+ * BUILDINGS_MIN_ZOOM y +BUILDINGS_RISE_ZOOMS, y se retiran en BUILDINGS_HANDOFF_ZOOM, cuando los de
+ * Standard ya tienen su altura completa (la alcanzan en el 15,3).
+ */
+export const BUILDINGS_DATA_URL = 'data/buildings.geojson'
+export const BUILDINGS_MIN_ZOOM = 13
+export const BUILDINGS_RISE_ZOOMS = 0.6
+export const BUILDINGS_HANDOFF_ZOOM = 15.4
+
 /** Viaje en tren entre estaciones: duración total, y zoom/inclinación de la vista aérea del trayecto. */
 export const JOURNEY_DURATION_S = 45
 export const JOURNEY_ZOOM = 9.2

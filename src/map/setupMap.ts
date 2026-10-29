@@ -1,6 +1,15 @@
 import mapboxgl from 'mapbox-gl'
-import type { Map as MapboxMap, StyleSpecification } from 'mapbox-gl'
+import type {
+  FillExtrusionLayerSpecification,
+  GeoJSONSourceSpecification,
+  Map as MapboxMap,
+  StyleSpecification,
+} from 'mapbox-gl'
 import {
+  BUILDINGS_DATA_URL,
+  BUILDINGS_HANDOFF_ZOOM,
+  BUILDINGS_MIN_ZOOM,
+  BUILDINGS_RISE_ZOOMS,
   MAP_BEARING,
   MAP_BOUNDS_PADDING_DEG,
   MAP_CENTER,
@@ -41,9 +50,13 @@ function standardBasemap(url: string, lightPreset: string): StyleSpecification {
  */
 function standardOverSatellite(lightPreset: string): StyleSpecification {
   const base = standardBasemap('mapbox://styles/mapbox/standard', lightPreset)
+  const buildings = buildingModels()
   return {
     ...base,
-    sources: { 'satelite-lejos': { type: 'raster', url: 'mapbox://mapbox.satellite', tileSize: 256 } },
+    sources: {
+      'satelite-lejos': { type: 'raster', url: 'mapbox://mapbox.satellite', tileSize: 256 },
+      'edificios-maqueta': buildings.source,
+    },
     layers: [
       {
         id: 'satelite-lejos',
@@ -52,7 +65,48 @@ function standardOverSatellite(lightPreset: string): StyleSpecification {
         slot: 'bottom',
         paint: { 'raster-emissive-strength': 0.5 },
       },
+      buildings.layer,
     ],
+  }
+}
+
+/**
+ * Maquetas de edificios de OpenStreetMap alrededor de cada sitio colocado (ver BUILDINGS_* en
+ * config.ts). Mismo color y mismo slot `middle` que la capa `3d-building` de Standard, para recibir
+ * su luz y que el relevo al acercarse no se note; y crecen del suelo igual que ella.
+ */
+function buildingModels(): { source: GeoJSONSourceSpecification; layer: FillExtrusionLayerSpecification } {
+  return {
+    source: {
+      type: 'geojson',
+      // Mapbox lo pide desde un worker: mejor URL absoluta
+      data: new URL(`${import.meta.env.BASE_URL}${BUILDINGS_DATA_URL}`, window.location.href).href,
+      attribution: '© colaboradores de OpenStreetMap',
+    },
+    layer: {
+      id: 'edificios-maqueta',
+      type: 'fill-extrusion',
+      source: 'edificios-maqueta',
+      slot: 'middle',
+      minzoom: BUILDINGS_MIN_ZOOM,
+      maxzoom: BUILDINGS_HANDOFF_ZOOM,
+      paint: {
+        // Standard: hsl(h - 10, s + 10, l) sobre su `colorBuildings` por defecto, hsl(40, 43%, 93%)
+        'fill-extrusion-color': 'hsl(30, 53%, 93%)',
+        'fill-extrusion-height': ['get', 'height'],
+        'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0],
+        'fill-extrusion-ambient-occlusion-intensity': 0.15,
+        'fill-extrusion-vertical-scale': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          BUILDINGS_MIN_ZOOM,
+          0,
+          BUILDINGS_MIN_ZOOM + BUILDINGS_RISE_ZOOMS,
+          1,
+        ],
+      },
+    },
   }
 }
 
