@@ -67,7 +67,10 @@ export const MONTHS: MonthEntry[] = [
     camera: { zoom: 19, pitch: 45, bearing: -20 },
   },
   placeholder(2, nearCenter(250, 120), { url: 'models/bench.glb', scale: 5 }),
-  placeholder(3, nearCenter(-300, -180), { scale: 90, rotation: [0, 0, -30] }),
+  // Recuerdo 3, la casa: una habitación abierta pegada a la fachada sur del bloque (scripts/build-room-glb.mjs).
+  // Está dibujada a 1/5, así que a escala 5 mide lo real (4 × 3,4 × 2,7 m). Su origen es el centro de la pared del
+  // fondo: las coordenadas son las de la fachada, la elevación es la altura del suelo y el giro 0 la abre al sur.
+  placeholder(3, nearCenter(-300, -180), { url: 'models/room.glb', scale: 5 }),
   placeholder(4, nearCenter(600, -350), { rotation: [0, 0, 120] }),
   placeholder(5, nearCenter(-700, 400), { scale: 80 }),
   // A partir de aquí, fuera de la vista inicial: zona de Madrid (varios km)
