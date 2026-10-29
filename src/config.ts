@@ -22,15 +22,6 @@ export const MAP_MAX_PITCH = 80
 
 export const TERRAIN_EXAGGERATION = 1.3
 
-/**
- * Estilo mixto: foto satélite de lejos y ciudad 3D de Standard de cerca. La foto se funde entre
- * estos dos zooms. Standard empieza a dibujar sus edificios 3D en el zoom 15, así que se
- * disuelve justo antes de que aparezcan y queda la ciudad iluminada (con el zoom que usa la hoja
- * de un mes, ~15,5–17, ya es todo 3D).
- */
-export const SATELLITE_FADE_FROM_ZOOM = 14.5
-export const SATELLITE_FADE_TO_ZOOM = 15.5
-
 /** Viaje en tren entre estaciones: duración total, y zoom/inclinación de la vista aérea del trayecto. */
 export const JOURNEY_DURATION_S = 45
 export const JOURNEY_ZOOM = 9.2

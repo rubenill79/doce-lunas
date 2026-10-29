@@ -23,7 +23,10 @@ export interface PlacesFile {
 
 export type PlaceKind = keyof PlacesFile
 
-export const INITIAL_PLACES = placesJson as PlacesFile
+// TypeScript infiere `number[]` para las coordenadas del JSON, no la tupla `[lng, lat]`, y no deja
+// convertirlo directamente. El formato lo garantiza quien lo escribe: el editor valida cada
+// entrada (vite-plugins/places.ts) antes de guardar.
+export const INITIAL_PLACES = placesJson as unknown as PlacesFile
 
 /** Algo que se coloca en el mapa con un modelo 3D. */
 export interface Placed {

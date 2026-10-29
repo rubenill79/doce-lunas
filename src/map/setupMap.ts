@@ -9,8 +9,6 @@ import {
   MAP_MIN_ZOOM,
   MAP_PITCH,
   MAP_ZOOM,
-  SATELLITE_FADE_FROM_ZOOM,
-  SATELLITE_FADE_TO_ZOOM,
   STYLE_PARAM,
 } from '@/config'
 
@@ -21,12 +19,15 @@ export const SATELLITE_STYLE = 'mapbox://styles/mapbox/satellite-streets-v12'
  *  - actual:   satélite con calles (el de siempre).
  *  - noche:    Mapbox Standard de noche: ciudad 3D iluminada; los modelos reciben su misma luz.
  *  - satelite: Standard Satellite con luz de ocaso: foto satélite, sin edificios 3D.
- *  - mixto:    Standard de noche con la foto satélite por debajo, que se funde al acercarse:
- *              foto de lejos, ciudad 3D de cerca. Es el estilo por defecto.
+ *  - mixto:    Standard de noche con la foto satélite como suelo a todos los zooms; de cerca
+ *              (desde el zoom 15) los edificios 3D de Standard se levantan sobre la foto.
+ *              Es el estilo por defecto.
+ *  - ocaso:    como mixto pero con luz de ocaso: los edificios salen marrones en vez de casi
+ *              negros y la foto se ve mejor entre ellos.
  * Los estilos Standard se cargan como `import` dentro de un estilo vacío (Standard Satellite no
  * carga como estilo raíz) y el preajuste de luz va en la configuración del import.
  */
-export type MapStyleName = 'actual' | 'noche' | 'satelite' | 'mixto'
+export type MapStyleName = 'actual' | 'noche' | 'satelite' | 'mixto' | 'ocaso'
 
 function standardBasemap(url: string, lightPreset: string): StyleSpecification {
   return { version: 8, imports: [{ id: 'basemap', url, config: { lightPreset } }], sources: {}, layers: [] }
@@ -34,7 +35,7 @@ function standardBasemap(url: string, lightPreset: string): StyleSpecification {
 
 /**
  * Standard con la foto satélite en su slot `bottom`: por encima de suelo y agua, por debajo de
- * calles, edificios y etiquetas. Se atenúa con el zoom hasta quedar solo Standard. Con
+ * calles, edificios y etiquetas. Se ve a todos los zooms, también de cerca (no se funde). Con
  * `emissive-strength` 0.5, como la capa de Standard Satellite, la foto recibe la luz del
  * preajuste y no desentona con la ciudad.
  */
@@ -49,12 +50,7 @@ function standardOverSatellite(lightPreset: string): StyleSpecification {
         type: 'raster',
         source: 'satelite-lejos',
         slot: 'bottom',
-        // Con la foto ya invisible, que no se descarguen sus teselas
-        maxzoom: SATELLITE_FADE_TO_ZOOM + 0.1,
-        paint: {
-          'raster-opacity': ['interpolate', ['linear'], ['zoom'], SATELLITE_FADE_FROM_ZOOM, 1, SATELLITE_FADE_TO_ZOOM, 0],
-          'raster-emissive-strength': 0.5,
-        },
+        paint: { 'raster-emissive-strength': 0.5 },
       },
     ],
   }
@@ -65,13 +61,14 @@ const STYLES: Record<MapStyleName, string | StyleSpecification> = {
   noche: standardBasemap('mapbox://styles/mapbox/standard', 'night'),
   satelite: standardBasemap('mapbox://styles/mapbox/standard-satellite', 'dusk'),
   mixto: standardOverSatellite('night'),
+  ocaso: standardOverSatellite('dusk'),
 }
 
 /** Estilo pedido en la URL. Fuera de desarrollo siempre es el mixto: el parámetro no llega al build. */
 export function styleFromUrl(): MapStyleName {
   if (!import.meta.env.DEV) return 'mixto'
   const name = new URLSearchParams(window.location.search).get(STYLE_PARAM)
-  return name === 'actual' || name === 'noche' || name === 'satelite' ? name : 'mixto'
+  return name === 'actual' || name === 'noche' || name === 'satelite' || name === 'ocaso' ? name : 'mixto'
 }
 
 /** Caja [[oeste, sur], [este, norte]] que contiene todos los puntos más un margen. */
