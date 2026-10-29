@@ -1,17 +1,25 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, onUnmounted } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted } from 'vue'
+import CalendarBar from '@/components/CalendarBar.vue'
+import LockedOverlay from '@/components/LockedOverlay.vue'
 import MapView from '@/components/MapView.vue'
+import MonthPanel from '@/components/MonthPanel.vue'
 import StationPrompt from '@/components/StationPrompt.vue'
 import { useCalendarStore } from '@/stores/calendar'
 import { useJourneyStore } from '@/stores/journey'
+import { useNavigationStore } from '@/stores/navigation'
 import { usePlacesStore } from '@/stores/places'
 
 const calendar = useCalendarStore()
 const journey = useJourneyStore()
+const navigation = useNavigationStore()
 const places = usePlacesStore()
 
 // El editor solo existe en desarrollo: en el build esta rama se elimina y el panel no se incluye
 const EditorPanel = import.meta.env.DEV ? defineAsyncComponent(() => import('@/components/EditorPanel.vue')) : null
+
+/** La hoja del recuerdo ocupa el sitio de la barra: mientras está abierta, la barra se oculta. */
+const sheetOpen = computed(() => !!calendar.activeMonth && calendar.isUnlocked(calendar.activeMonth.id))
 
 // Al volver a la pestaña (p. ej. al abrirla en el móvil al día siguiente) se recalcula el día
 function onVisibilityChange(): void {
@@ -22,28 +30,37 @@ onUnmounted(() => document.removeEventListener('visibilitychange', onVisibilityC
 </script>
 
 <template>
-  <MapView @select="calendar.select" @select-station="journey.openStation" />
-  <StationPrompt />
+  <MapView @select="navigation.goToMonth" @select-station="journey.openStation" />
   <component :is="EditorPanel" v-if="EditorPanel && places.editing" />
-  <!-- Aviso temporal: el panel real (MonthPanel) y el aviso de bloqueo (LockedOverlay) llegan en la fase 6 -->
-  <div v-if="calendar.activeMonth" class="debug-chip" role="status">
-    {{ calendar.activeMonth.title }} ·
-    {{ calendar.isUnlocked(calendar.activeMonth.id) ? 'desbloqueado' : `bloqueado hasta ${calendar.activeMonth.date}` }}
+
+  <!-- Parte inferior: aviso de bloqueo y tarjeta de estación encima de la barra de lunas -->
+  <div class="dock">
+    <LockedOverlay />
+    <StationPrompt />
+    <CalendarBar v-if="journey.status === 'idle' && !sheetOpen" />
   </div>
+
+  <MonthPanel />
 </template>
 
 <style scoped>
-.debug-chip {
+.dock {
   position: absolute;
-  left: 50%;
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  padding: 0.6rem 1rem;
-  border-radius: 999px;
-  background: rgb(11 16 32 / 0.85);
-  backdrop-filter: blur(6px);
-  font-size: 0.9rem;
-  white-space: nowrap;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  /* Deja libre el logo y la atribución de Mapbox, que hay que mantener visibles */
+  padding: 0 1rem calc(env(safe-area-inset-bottom) + 2.8rem);
   pointer-events: none;
+}
+
+/* El contenedor no bloquea el mapa: solo reciben toques sus hijos */
+.dock > :deep(*) {
+  pointer-events: auto;
 }
 </style>

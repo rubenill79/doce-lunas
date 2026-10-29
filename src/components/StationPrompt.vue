@@ -39,17 +39,13 @@ const label = (option: JourneyOption): string =>
 </template>
 
 <style scoped>
+/* La posición la da el contenedor común de la parte inferior (App.vue) */
 .card,
 .bar {
-  position: absolute;
-  left: 50%;
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: min(22rem, calc(100vw - 2rem));
+  width: min(22rem, 100%);
   padding: 0.9rem 1rem;
   border-radius: 16px;
-  background: rgb(11 16 32 / 0.88); /* PLACEHOLDER: paleta pendiente */
-  backdrop-filter: blur(8px);
+  background: rgb(11 16 32 / 0.94);
   box-shadow: 0 6px 28px rgb(0 0 0 / 0.45);
 }
 
