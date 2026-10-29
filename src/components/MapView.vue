@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import type { Map as MapboxMap } from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import { jumpToOverview } from '@/map/flyTo'
 import { createHalos } from '@/map/halos'
 import type { HaloItem, Halos } from '@/map/halos'
 import { createMap } from '@/map/setupMap'
@@ -54,6 +55,10 @@ onMounted(() => {
   mapRef.value = m
   // Solo en desarrollo: acceso desde la consola y las pruebas automáticas (se elimina del build)
   if (import.meta.env.DEV) Object.assign(window, { __map: m })
+
+  // Se arranca en la vista general. Se hace antes del primer fotograma (el estilo aún no ha cargado)
+  // para que no se vea un instante otro encuadre, y antes de crear los halos, que dependen del zoom.
+  jumpToOverview(m, places.allPoints)
 
   // A zoom bajo los modelos no se ven: cada mes se representa con un halo (ver map/halos.ts)
   halos = createHalos(m, (id) => {

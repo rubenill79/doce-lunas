@@ -103,16 +103,15 @@ export function isFar(coords: LngLat): boolean {
   return distance(MAP_CENTER, coords) > FAR_KM * 1000
 }
 
-/** Vuela a una vista desde arriba que abarca todos los puntos cercanos (los lejanos se dejan fuera). */
-export function flyToOverview(map: MapboxMap, points: LngLat[]): Promise<FlightResult> {
+/** Encuadre de la vista general: centro y zoom que abarcan todos los puntos cercanos (los lejanos se dejan fuera). */
+function overviewCamera(map: MapboxMap, points: LngLat[]): { center: LngLat; zoom: number } {
   const near = points.filter((p) => !isFar(p))
   const lngs = near.map(([lng]) => lng)
   const lats = near.map(([, lat]) => lat)
   const container = map.getContainer()
   // Arriba y abajo se deja sitio para la barra de lunas y para los botones del móvil.
-  // El encuadre se calcula SIN inclinación: con `pitch`, cameraForBounds mueve el centro hacia el
-  // trapecio visible (medido: ~35 km al sur) y los puntos acaban fuera. La inclinación se aplica
-  // solo al volar; al inclinar, el centro sigue siendo el de la caja y el ancho encuadrado se mantiene.
+  // El encuadre se calcula SIN inclinación: la inclinación se aplica solo al mover la cámara; al
+  // inclinar, el centro sigue siendo el de la caja y el ancho encuadrado se mantiene.
   const camera = near.length
     ? map.cameraForBounds(
         [
@@ -129,7 +128,19 @@ export function flyToOverview(map: MapboxMap, points: LngLat[]): Promise<FlightR
   const center = asLngLat(camera?.center) ?? MAP_CENTER
   const zoom = camera?.zoom ?? 10
   ensureBoundsFit(map, center, zoom)
+  return { center, zoom }
+}
+
+/** Vuela a la vista general: desde arriba, con todos los puntos cercanos a la vista. */
+export function flyToOverview(map: MapboxMap, points: LngLat[]): Promise<FlightResult> {
+  const { center, zoom } = overviewCamera(map, points)
   return fly(map, { center, zoom, pitch: OVERVIEW_PITCH, bearing: MAP_BEARING, padding: NO_PADDING }, { speed: 0.8 })
+}
+
+/** Coloca la cámara en la vista general al instante. Se usa al arrancar, antes del primer fotograma, para que no se vea otro encuadre. */
+export function jumpToOverview(map: MapboxMap, points: LngLat[]): void {
+  const { center, zoom } = overviewCamera(map, points)
+  map.jumpTo({ center, zoom, pitch: OVERVIEW_PITCH, bearing: MAP_BEARING, padding: NO_PADDING })
 }
 
 /**

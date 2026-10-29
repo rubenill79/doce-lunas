@@ -2,6 +2,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { EDITOR_PARAM } from '@/config'
 import { MONTHS } from '@/data/months'
+import type { LngLat } from '@/data/months'
 import { STATIONS } from '@/data/journeys'
 import { INITIAL_PLACES, applyPlace } from '@/data/places'
 import type { PlaceKind, PlaceOverride, PlacesFile } from '@/data/places'
@@ -21,6 +22,8 @@ export const usePlacesStore = defineStore('places', () => {
 
   const months = computed(() => MONTHS.map((m) => applyPlace(m, overrides.months[m.id])))
   const stations = computed(() => STATIONS.map((s) => applyPlace(s, overrides.stations[s.id])))
+  /** Coordenadas de todos los hitos y estaciones (lo que encuadra la vista general). */
+  const allPoints = computed<LngLat[]>(() => [...months.value.map((m) => m.coords), ...stations.value.map((s) => s.coords)])
 
   const saveState = ref<SaveState>('idle')
   const saveError = ref('')
@@ -63,5 +66,5 @@ export const usePlacesStore = defineStore('places', () => {
     )
   }
 
-  return { overrides, editing, months, stations, saveState, saveError, set, save }
+  return { overrides, editing, months, stations, allPoints, saveState, saveError, set, save }
 })

@@ -56,7 +56,7 @@ export const useNavigationStore = defineStore('navigation', () => {
     latest++ // invalida cualquier vuelo anterior que aún esté en marcha
     calendar.clearSelection()
     journey.closeStation()
-    void flyToOverview(map, [...places.months.map((m) => m.coords), ...places.stations.map((s) => s.coords)])
+    void flyToOverview(map, places.allPoints)
   }
 
   return { goToMonth, closeMonth, goToOverview }
