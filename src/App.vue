@@ -1,17 +1,25 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import MapView from '@/components/MapView.vue'
-import { MONTHS } from '@/data/months'
+import { useCalendarStore } from '@/stores/calendar'
 
-// Fases 1-3: solo se confirma que el clic en un modelo funciona.
-// El panel real (MonthPanel) llega en la fase 6.
-const selectedId = ref<number | null>(null)
-const selected = computed(() => MONTHS.find((m) => m.id === selectedId.value) ?? null)
+const calendar = useCalendarStore()
+
+// Al volver a la pestaña (p. ej. al abrirla en el móvil al día siguiente) se recalcula el día
+function onVisibilityChange(): void {
+  if (document.visibilityState === 'visible') calendar.refreshToday()
+}
+onMounted(() => document.addEventListener('visibilitychange', onVisibilityChange))
+onUnmounted(() => document.removeEventListener('visibilitychange', onVisibilityChange))
 </script>
 
 <template>
-  <MapView @select="selectedId = $event" />
-  <div v-if="selected" class="debug-chip" role="status">Clic en: {{ selected.title }}</div>
+  <MapView @select="calendar.select" />
+  <!-- Aviso temporal: el panel real (MonthPanel) y el aviso de bloqueo (LockedOverlay) llegan en la fase 6 -->
+  <div v-if="calendar.activeMonth" class="debug-chip" role="status">
+    {{ calendar.activeMonth.title }} ·
+    {{ calendar.isUnlocked(calendar.activeMonth.id) ? 'desbloqueado' : `bloqueado hasta ${calendar.activeMonth.date}` }}
+  </div>
 </template>
 
 <style scoped>
@@ -25,6 +33,7 @@ const selected = computed(() => MONTHS.find((m) => m.id === selectedId.value) ??
   background: rgb(11 16 32 / 0.85);
   backdrop-filter: blur(6px);
   font-size: 0.9rem;
+  white-space: nowrap;
   pointer-events: none;
 }
 </style>
