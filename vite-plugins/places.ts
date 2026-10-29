@@ -117,7 +117,7 @@ function isLocalSameOrigin(req: IncomingMessage): boolean {
 
 export function placesPlugin(): Plugin {
   return {
-    name: 'doce-lunas:places',
+    name: 'doce-recuerdos:places',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use(ENDPOINT, (req, res) => {

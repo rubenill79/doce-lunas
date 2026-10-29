@@ -33,7 +33,7 @@ onUnmounted(() => document.removeEventListener('visibilitychange', onVisibilityC
   <MapView @select="navigation.goToMonth" @select-station="journey.openStation" />
   <component :is="EditorPanel" v-if="EditorPanel && places.editing" />
 
-  <!-- Parte inferior: aviso de bloqueo y tarjeta de estación encima de la barra de lunas -->
+  <!-- Parte inferior: aviso de bloqueo y tarjeta de estación encima de la barra de recuerdos -->
   <div class="dock">
     <LockedOverlay />
     <StationPrompt />

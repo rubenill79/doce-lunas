@@ -1,6 +1,6 @@
-# Doce Lunas — Plan del proyecto
+# Doce Recuerdos — Plan del proyecto
 
-> Nombre provisional: **Doce Lunas** (slug: `doce-lunas`). Cambiar si se elige otro.
+> Nombre provisional: **Doce Recuerdos** (slug: `doce-recuerdos`). Cambiar si se elige otro.
 
 ## 1. Contexto
 
@@ -53,7 +53,7 @@ Es un proyecto personal y creativo: prima el efecto "wow" y el cariño por el de
 ## 5. Estructura propuesta
 
 ```
-doce-lunas/
+doce-recuerdos/
 ├─ src/
 │  ├─ components/   MapView.vue, MonthPanel.vue, MonthScene.vue (TresCanvas),
 │  │                CalendarBar.vue, LockedOverlay.vue

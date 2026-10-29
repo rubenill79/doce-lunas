@@ -15,7 +15,7 @@ const strip = ref<HTMLElement | null>(null)
 const DRAG_THRESHOLD_PX = 4
 const WHEEL_LINE_PX = 16
 let drag: { pointerId: number; startX: number; startScroll: number; moved: boolean } | null = null
-// Tras arrastrar llega un clic que no debe abrir la luna sobre la que se soltó el ratón
+// Tras arrastrar llega un clic que no debe abrir el recuerdo sobre el que se soltó el ratón
 let suppressClick = false
 const dragging = ref(false)
 
@@ -68,7 +68,7 @@ function onClickCapture(event: MouseEvent): void {
 
 onUnmounted(endDrag)
 
-// La barra se desplaza sola para que la luna abierta quede a la vista
+// La barra se desplaza sola para que el recuerdo abierto quede a la vista
 watch(
   () => calendar.activeId,
   async (id) => {
@@ -82,7 +82,7 @@ watch(
 </script>
 
 <template>
-  <nav class="bar" aria-label="Calendario de lunas" data-testid="calendar-bar">
+  <nav class="bar" aria-label="Calendario de recuerdos" data-testid="calendar-bar">
     <button type="button" class="overview" aria-label="Vista general" data-testid="overview" @click="navigation.goToOverview()">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4" />
@@ -91,7 +91,7 @@ watch(
     </button>
     <ol
       ref="strip"
-      class="moons"
+      class="recuerdos"
       :class="{ dragging }"
       @wheel="onWheel"
       @pointerdown="onPointerDown"
@@ -100,10 +100,10 @@ watch(
       <li v-for="month in places.months" :key="month.id">
         <button
           type="button"
-          class="moon"
+          class="recuerdo"
           :class="{ unlocked: calendar.isUnlocked(month.id), active: calendar.activeId === month.id }"
           :data-month="month.id"
-          :aria-label="`Luna ${month.id}${calendar.isUnlocked(month.id) ? '' : ' (bloqueada)'}`"
+          :aria-label="`Recuerdo ${month.id}${calendar.isUnlocked(month.id) ? '' : ' (bloqueado)'}`"
           @click="navigation.goToMonth(month.id)"
         >
           {{ month.id }}
@@ -143,13 +143,13 @@ button {
   background: rgb(255 255 255 / 0.1);
 }
 
-/* Las lunas se desplazan en horizontal; los bordes se difuminan para que se note que hay más */
-.moons {
+/* Los recuerdos se desplazan en horizontal; los bordes se difuminan para que se note que hay más */
+.recuerdos {
   display: flex;
   flex: 1;
   gap: 0.4rem;
   margin: 0;
-  /* El margen vertical evita que el overflow recorte el aro de la luna activa */
+  /* El margen vertical evita que el overflow recorte el aro del recuerdo activo */
   padding: 0.25rem 0.5rem;
   list-style: none;
   overflow-x: auto;
@@ -157,24 +157,24 @@ button {
   mask-image: linear-gradient(to right, transparent, #000 0.6rem, #000 calc(100% - 0.6rem), transparent);
 }
 
-.moons::-webkit-scrollbar {
+.recuerdos::-webkit-scrollbar {
   display: none;
 }
 
 /* Solo con ratón: la mano indica que se puede arrastrar */
 @media (hover: hover) and (pointer: fine) {
-  .moons {
+  .recuerdos {
     cursor: grab;
   }
 
-  .moons.dragging,
-  .moons.dragging .moon {
+  .recuerdos.dragging,
+  .recuerdos.dragging .recuerdo {
     cursor: grabbing;
     user-select: none;
   }
 }
 
-.moon {
+.recuerdo {
   display: grid;
   place-items: center;
   width: 2.6rem;
@@ -187,13 +187,13 @@ button {
   transition: background 0.2s ease;
 }
 
-.moon.unlocked {
+.recuerdo.unlocked {
   border-color: #ffd36b;
   background: #ffd36b;
   color: #1a1405;
 }
 
-.moon.active {
+.recuerdo.active {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }

@@ -1,4 +1,4 @@
-# Doce Lunas
+# Doce Recuerdos
 
 Web de regalo de aniversario (1 año de relación): calendario de 12 "meses" que se desbloquean en 12 días, sobre un mapa satélite 3D de nuestra zona con **modelos 3D colocados en el mapa**. Es un proyecto personal y privado: prima el efecto "wow" y el cuidado del detalle.
 

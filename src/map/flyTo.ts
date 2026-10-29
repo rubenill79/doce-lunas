@@ -109,7 +109,7 @@ function overviewCamera(map: MapboxMap, points: LngLat[]): { center: LngLat; zoo
   const lngs = near.map(([lng]) => lng)
   const lats = near.map(([, lat]) => lat)
   const container = map.getContainer()
-  // Arriba y abajo se deja sitio para la barra de lunas y para los botones del móvil.
+  // Arriba y abajo se deja sitio para la barra de recuerdos y para los botones del móvil.
   // El encuadre se calcula SIN inclinación: la inclinación se aplica solo al mover la cámara; al
   // inclinar, el centro sigue siendo el de la caja y el ancho encuadrado se mantiene.
   const camera = near.length

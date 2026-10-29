@@ -24,9 +24,9 @@ const remaining = computed(() => {
 
 <template>
   <section v-if="locked" class="locked" role="status" data-testid="locked-overlay">
-    <span class="moon" aria-hidden="true">{{ locked.id }}</span>
+    <span class="recuerdo" aria-hidden="true">{{ locked.id }}</span>
     <div class="text">
-      <strong>Esta luna aún no ha salido</strong>
+      <strong>Este recuerdo aún no llega</strong>
       <small>{{ opens }}</small>
       <small>{{ remaining }}</small>
     </div>
@@ -46,7 +46,7 @@ const remaining = computed(() => {
   box-shadow: 0 6px 28px rgb(0 0 0 / 0.45);
 }
 
-.moon {
+.recuerdo {
   display: grid;
   place-items: center;
   flex: none;

@@ -136,7 +136,7 @@ leaves.box(-1.38, -1.12, 0.55, 0.85, 2.82, 3.08)
 rug.box(-0.9, 1.1, 0, 0.012, 1.7, 3.1)
 
 const used = Object.values(parts).filter((p) => p.mesh.indices.length > 0)
-const glb = buildGlb('habitacion', used.map((p) => p.mesh), used.map((p) => p.material), 'doce-lunas build-room-glb')
+const glb = buildGlb('habitacion', used.map((p) => p.mesh), used.map((p) => p.material), 'doce-recuerdos build-room-glb')
 mkdirSync(dirname(OUT), { recursive: true })
 writeFileSync(OUT, glb)
 console.log(`room.glb ${glb.length} bytes, ${used.length} materiales → ${OUT}`)

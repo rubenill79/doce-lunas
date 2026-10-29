@@ -47,7 +47,7 @@ export const mat = (name, color, rough, emissive) => ({
   ...(emissive ? { emissiveFactor: emissive } : {}),
 })
 
-export function buildGlb(name, meshes, materials, generator = 'doce-lunas') {
+export function buildGlb(name, meshes, materials, generator = 'doce-recuerdos') {
   const chunks = []; const bufferViews = []; const accessors = []; let offset = 0
   const push = (buf, target) => {
     const padded = Buffer.alloc(Math.ceil(buf.length / 4) * 4); buf.copy(padded)

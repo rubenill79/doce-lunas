@@ -40,7 +40,7 @@ for (const side of [-1, 1]) {
   iron.box(x0, x1, ARM_Y[0], ARM_Y[1], -0.19, 0.21) // reposabrazos
 }
 
-const glb = buildGlb('banco', [wood, iron], [mat('madera', [0.62, 0.4, 0.22], 0.8), mat('hierro', [0.1, 0.28, 0.2], 0.55)], 'doce-lunas build-bench-glb')
+const glb = buildGlb('banco', [wood, iron], [mat('madera', [0.62, 0.4, 0.22], 0.8), mat('hierro', [0.1, 0.28, 0.2], 0.55)], 'doce-recuerdos build-bench-glb')
 mkdirSync(dirname(OUT), { recursive: true })
 writeFileSync(OUT, glb)
 console.log(`bench.glb ${glb.length} bytes → ${OUT}`)

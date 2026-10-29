@@ -136,7 +136,7 @@ onUnmounted(() => {
     >
       <span class="handle" aria-hidden="true" />
       <template v-if="shown">
-        <small>Luna {{ shown.id }} · {{ formatDay(shown.date) }}</small>
+        <small>Recuerdo {{ shown.id }} · {{ formatDay(shown.date) }}</small>
         <h2>{{ shown.title }}</h2>
       </template>
       <button type="button" class="close" aria-label="Cerrar" @pointerdown.stop @click="navigation.closeMonth()">×</button>

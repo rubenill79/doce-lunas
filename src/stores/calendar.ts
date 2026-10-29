@@ -7,7 +7,7 @@ export const useCalendarStore = defineStore('calendar', () => {
   /** Hoy (ISO, hora local). Se refresca con `refreshToday` para que una pestaña abierta de un día a otro desbloquee sola. */
   const today = ref(todayISO())
 
-  /** Modo preview: `?luna` en la URL desbloquea los 12 meses. No hay ningún botón que lo enseñe. */
+  /** Modo preview: `?recuerdo` en la URL desbloquea los 12 meses. No hay ningún botón que lo enseñe. */
   const isPreview = ref(new URLSearchParams(window.location.search).has(PREVIEW_PARAM))
 
   /** Mes seleccionado (puede estar bloqueado: la UI decide si abre el recuerdo o el aviso de bloqueo). */

@@ -48,7 +48,7 @@ async function overpass(name, query) {
         headers: {
           'content-type': 'application/x-www-form-urlencoded',
           accept: 'application/json',
-          'user-agent': 'doce-lunas-personal-project/0.1 (private gift app)',
+          'user-agent': 'doce-recuerdos-personal-project/0.1 (private gift app)',
         },
         signal: AbortSignal.timeout(90000),
       })

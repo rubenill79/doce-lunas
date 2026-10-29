@@ -57,7 +57,7 @@ export const OVERVIEW_PITCH = 45
 export const HALO_MAX_ZOOM = 14
 
 /** Query param que activa el modo preview (ver los 12 recuerdos sin esperar). Poco obvio a propósito. */
-export const PREVIEW_PARAM = 'luna'
+export const PREVIEW_PARAM = 'recuerdo'
 
 /** Query param del editor de posiciones. Solo funciona con `npm run dev`; no existe en el build. */
 export const EDITOR_PARAM = 'editar'
