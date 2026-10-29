@@ -29,6 +29,20 @@ export const JOURNEY_PITCH = 50
 /** Largo del tren en pantalla (px CSS) durante el viaje, para que se vea igual desde cualquier zoom. */
 export const TRAIN_SCREEN_PX = 40
 
+/** Cámara al abrir un mes. La hoja inferior tapa parte del mapa: se reserva ese alto para que el modelo quede visible. */
+export const MONTH_FOCUS_ZOOM = 16.9
+/** Escala del modelo para la que vale MONTH_FOCUS_ZOOM: con otra escala el zoom se ajusta solo, y el modelo ocupa siempre un tamaño parecido en pantalla. */
+export const MONTH_FOCUS_REF_SCALE = 60
+export const MONTH_FOCUS_PITCH = 62
+export const SHEET_PEEK_RATIO = 0.46
+
+/** Un hito a más de estos km del centro se considera «lejos»: se llega por la estación y el tren, y queda fuera de la vista general. */
+export const FAR_KM = 100
+
+/** Vista general: inclinación, y zoom por debajo del cual los halos sustituyen a los modelos (que desde lejos no se ven). */
+export const OVERVIEW_PITCH = 45
+export const HALO_MAX_ZOOM = 14
+
 /** Query param que activa el modo preview (ver los 12 meses sin esperar). Poco obvio a propósito. */
 export const PREVIEW_PARAM = 'luna'
 

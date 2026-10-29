@@ -1,11 +1,13 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+import { FAR_KM } from '@/config'
 import { JOURNEYS } from '@/data/journeys'
 import type { JourneyEntry, StationEntry } from '@/data/journeys'
+import type { LngLat } from '@/data/months'
 import { playJourney } from '@/map/journey'
 import type { JourneyHandle, JourneyOptions } from '@/map/journey'
 import { mapRef } from '@/map/mapInstance'
-import { buildRoute, reverseRoute } from '@/map/routeMath'
+import { buildRoute, distance, reverseRoute } from '@/map/routeMath'
 import { useCalendarStore } from '@/stores/calendar'
 import { usePlacesStore } from '@/stores/places'
 
@@ -50,6 +52,22 @@ export const useJourneyStore = defineStore('journey', () => {
     })
   })
 
+  /**
+   * Si el destino está «al otro lado» de un viaje disponible respecto a la cámara, devuelve la
+   * estación de este lado: hay que ir a ella y tomar el tren en vez de cruzar el mapa volando.
+   */
+  function stationToReach(target: LngLat, from: LngLat): StationEntry | null {
+    if (distance(from, target) < FAR_KM * 1000) return null
+    for (const journey of JOURNEYS.filter(isAvailable)) {
+      const first = stationById(journey.stations[0])
+      const second = stationById(journey.stations[1])
+      if (!first || !second) continue
+      const [here, there] = distance(from, first.coords) <= distance(from, second.coords) ? [first, second] : [second, first]
+      if (distance(target, there.coords) < distance(target, here.coords)) return here
+    }
+    return null
+  }
+
   function openStation(id: string): void {
     if (status.value === 'travelling') return
     activeStationId.value = id
@@ -85,5 +103,17 @@ export const useJourneyStore = defineStore('journey', () => {
     handle?.cancel()
   }
 
-  return { activeStationId, activeStation, status, progress, visibleStationIds, options, openStation, closeStation, start, skip }
+  return {
+    activeStationId,
+    activeStation,
+    status,
+    progress,
+    visibleStationIds,
+    options,
+    stationToReach,
+    openStation,
+    closeStation,
+    start,
+    skip,
+  }
 })

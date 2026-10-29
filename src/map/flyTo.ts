@@ -1,0 +1,172 @@
+import type { Map as MapboxMap, PaddingOptions } from 'mapbox-gl'
+import {
+  FAR_KM,
+  MAP_BEARING,
+  MAP_CENTER,
+  MAP_PITCH,
+  MAP_ZOOM,
+  MONTH_FOCUS_PITCH,
+  MONTH_FOCUS_REF_SCALE,
+  MONTH_FOCUS_ZOOM,
+  OVERVIEW_PITCH,
+  SHEET_PEEK_RATIO,
+} from '@/config'
+import type { LngLat, MonthEntry } from '@/data/months'
+import { distance, metersPerPixel } from './routeMath'
+
+// Vuelos de cámara cinemáticos. `flyTo` de Mapbox ya hace el arco (se aleja, avanza y vuelve a
+// acercarse); aquí solo se fijan los destinos, la velocidad y el hueco que tapan los paneles.
+
+const NO_PADDING: PaddingOptions = { top: 0, bottom: 0, left: 0, right: 0 }
+
+/** Metros por grado de latitud (aprox.; en longitud se multiplica por el coseno de la latitud). */
+const METERS_PER_DEGREE = 111_320
+
+/** Tolerancia (m) para dar un vuelo por llegado: si el usuario arrastra el mapa a medias, no se abre nada. */
+const ARRIVAL_TOLERANCE_M = 30
+
+/** 'arrived' = la cámara llegó adonde iba; 'interrupted' = algo la detuvo antes (otro vuelo, un gesto). */
+export type FlightResult = 'arrived' | 'interrupted'
+
+interface Camera {
+  center: LngLat
+  zoom: number
+  pitch: number
+  bearing: number
+  padding: PaddingOptions
+}
+
+interface FlightOptions {
+  /** Velocidad del vuelo (1.2 es el valor por defecto de Mapbox). */
+  speed?: number
+  /** Duración máxima en ms: los vuelos largos no se alargan indefinidamente. */
+  maxDuration?: number
+}
+
+const prefersReducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function fly(map: MapboxMap, camera: Camera, { speed = 0.9, maxDuration = 6500 }: FlightOptions = {}): Promise<FlightResult> {
+  if (prefersReducedMotion()) {
+    map.jumpTo(camera)
+    return Promise.resolve('arrived')
+  }
+  return new Promise((resolve) => {
+    // Un vuelo nuevo para al anterior y este dispara su `moveend`; por eso se escucha DESPUÉS de
+    // llamar a flyTo, así solo cuenta el fin del vuelo propio.
+    map.flyTo({ ...camera, curve: 1.6, speed, maxDuration, essential: true })
+    let settled = false
+    const finish = (): void => {
+      if (settled) return
+      settled = true
+      map.off('moveend', finish)
+      clearTimeout(timer)
+      const here = map.getCenter().toArray() as LngLat
+      resolve(distance(here, camera.center) < ARRIVAL_TOLERANCE_M ? 'arrived' : 'interrupted')
+    }
+    // Red de seguridad: si por lo que sea no llega `moveend`, no se deja esperando para siempre
+    const timer = setTimeout(finish, maxDuration + 2000)
+    map.on('moveend', finish)
+  })
+}
+
+/** Alto (px) que tapa la hoja inferior cuando está abierta a media altura. */
+function sheetPadding(map: MapboxMap): PaddingOptions {
+  return { ...NO_PADDING, bottom: Math.round(map.getContainer().clientHeight * SHEET_PEEK_RATIO) }
+}
+
+/**
+ * Zoom con el que un modelo de esta escala ocupa un tamaño parecido en pantalla: cada vez que la
+ * escala se duplica, el zoom baja un nivel (el doble de metros por píxel).
+ */
+function focusZoomFor(scale: number): number {
+  return MONTH_FOCUS_ZOOM - Math.log2(scale / MONTH_FOCUS_REF_SCALE)
+}
+
+/** Vuela al mes con el modelo centrado en la parte del mapa que deja libre la hoja inferior. */
+export function flyToMonth(map: MapboxMap, month: Pick<MonthEntry, 'coords' | 'camera' | 'model'>): Promise<FlightResult> {
+  return fly(map, {
+    center: month.coords,
+    zoom: month.camera?.zoom ?? focusZoomFor(month.model.scale),
+    pitch: month.camera?.pitch ?? MONTH_FOCUS_PITCH,
+    bearing: month.camera?.bearing ?? MAP_BEARING,
+    padding: sheetPadding(map),
+  })
+}
+
+/** Vuela a un punto con la vista estándar (la de la estación, por ejemplo). */
+export function flyToPoint(map: MapboxMap, coords: LngLat): Promise<FlightResult> {
+  return fly(map, { center: coords, zoom: MAP_ZOOM, pitch: MAP_PITCH, bearing: MAP_BEARING, padding: NO_PADDING })
+}
+
+/** ¿Está el punto lejos del centro del mapa? Los hitos lejanos se alcanzan en tren y no entran en la vista general. */
+export function isFar(coords: LngLat): boolean {
+  return distance(MAP_CENTER, coords) > FAR_KM * 1000
+}
+
+/** Vuela a una vista desde arriba que abarca todos los puntos cercanos (los lejanos se dejan fuera). */
+export function flyToOverview(map: MapboxMap, points: LngLat[]): Promise<FlightResult> {
+  const near = points.filter((p) => !isFar(p))
+  const lngs = near.map(([lng]) => lng)
+  const lats = near.map(([, lat]) => lat)
+  const container = map.getContainer()
+  // Arriba y abajo se deja sitio para la barra de lunas y para los botones del móvil.
+  // El encuadre se calcula SIN inclinación: con `pitch`, cameraForBounds mueve el centro hacia el
+  // trapecio visible (medido: ~35 km al sur) y los puntos acaban fuera. La inclinación se aplica
+  // solo al volar; al inclinar, el centro sigue siendo el de la caja y el ancho encuadrado se mantiene.
+  const camera = near.length
+    ? map.cameraForBounds(
+        [
+          [Math.min(...lngs), Math.min(...lats)],
+          [Math.max(...lngs), Math.max(...lats)],
+        ],
+        {
+          padding: { top: 80, bottom: Math.round(container.clientHeight * 0.2), left: 48, right: 48 },
+          bearing: MAP_BEARING,
+          maxZoom: 13,
+        },
+      )
+    : null
+  const center = asLngLat(camera?.center) ?? MAP_CENTER
+  const zoom = camera?.zoom ?? 10
+  ensureBoundsFit(map, center, zoom)
+  return fly(map, { center, zoom, pitch: OVERVIEW_PITCH, bearing: MAP_BEARING, padding: NO_PADDING }, { speed: 0.8 })
+}
+
+/**
+ * Amplía los límites de cámara si la pantalla a ese zoom no cabe en ellos. Si no, Mapbox desplaza
+ * el centro para que la pantalla no se salga de la caja (medido: 0,27° al sur en la vista general,
+ * con los hitos más al norte quedando fuera de encuadre). Los límites se calculan con los hitos más
+ * un margen pequeño, y a zoom bajo la pantalla abarca mucho más que ese margen.
+ */
+function ensureBoundsFit(map: MapboxMap, center: LngLat, zoom: number): void {
+  const bounds = map.getMaxBounds()
+  if (!bounds) return
+  const container = map.getContainer()
+  const metersPerPx = metersPerPixel(zoom, center[1])
+  // x1.15: con la cámara girada (bearing) la pantalla abarca algo más que su ancho y alto
+  const halfLat = ((container.clientHeight / 2) * metersPerPx * 1.15) / METERS_PER_DEGREE
+  const halfLng = ((container.clientWidth / 2) * metersPerPx * 1.15) / (METERS_PER_DEGREE * Math.cos((center[1] * Math.PI) / 180))
+  const [[west, south], [east, north]] = bounds.toArray() as [LngLat, LngLat]
+  const wanted: [LngLat, LngLat] = [
+    [Math.min(west, center[0] - halfLng), Math.min(south, center[1] - halfLat)],
+    [Math.max(east, center[0] + halfLng), Math.max(north, center[1] + halfLat)],
+  ]
+  if (wanted[0][0] < west || wanted[0][1] < south || wanted[1][0] > east || wanted[1][1] > north) map.setMaxBounds(wanted)
+}
+
+/** `cameraForBounds` devuelve el centro como LngLatLike; se normaliza a [lng, lat]. */
+function asLngLat(value: unknown): LngLat | null {
+  if (Array.isArray(value)) return [Number(value[0]), Number(value[1])]
+  if (value && typeof value === 'object' && 'lng' in value && 'lat' in value) {
+    const { lng, lat } = value as { lng: number; lat: number }
+    return [lng, lat]
+  }
+  return null
+}
+
+/** Al cerrar la hoja, el mapa recupera el centro de la pantalla (suave, sin mover el punto). */
+export function releasePadding(map: MapboxMap): void {
+  const { top, bottom, left, right } = map.getPadding()
+  if ((top ?? 0) + (bottom ?? 0) + (left ?? 0) + (right ?? 0) === 0) return
+  map.easeTo({ padding: NO_PADDING, duration: 600, essential: true })
+}
