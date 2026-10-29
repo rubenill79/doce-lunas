@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, onUnmounted, ref, watch } from 'vue'
 import { useCalendarStore } from '@/stores/calendar'
 import { useNavigationStore } from '@/stores/navigation'
 import { usePlacesStore } from '@/stores/places'
@@ -9,6 +9,64 @@ const navigation = useNavigationStore()
 const places = usePlacesStore()
 
 const strip = ref<HTMLElement | null>(null)
+
+// Con el ratón la barra también se desplaza, como con el dedo en el móvil: la rueda la mueve en horizontal
+// y se puede arrastrar. El táctil usa el desplazamiento nativo y no pasa por aquí.
+const DRAG_THRESHOLD_PX = 4
+const WHEEL_LINE_PX = 16
+let drag: { pointerId: number; startX: number; startScroll: number; moved: boolean } | null = null
+// Tras arrastrar llega un clic que no debe abrir la luna sobre la que se soltó el ratón
+let suppressClick = false
+const dragging = ref(false)
+
+function onWheel(event: WheelEvent): void {
+  const el = strip.value
+  // Un trackpad ya manda desplazamiento horizontal y se deja en paz; la rueda del ratón solo manda el vertical
+  if (!el || el.scrollWidth <= el.clientWidth || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return
+  event.preventDefault()
+  el.scrollBy({ left: event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * WHEEL_LINE_PX : event.deltaY })
+}
+
+// El movimiento y el soltado se escuchan en `window`, no en la lista: así el arrastre sigue y termina bien
+// aunque el ratón salga de la barra (setPointerCapture no es de fiar, Chrome lo suelta al instante).
+function onPointerDown(event: PointerEvent): void {
+  suppressClick = false
+  if (event.pointerType !== 'mouse' || event.button !== 0 || !strip.value) return
+  drag = { pointerId: event.pointerId, startX: event.clientX, startScroll: strip.value.scrollLeft, moved: false }
+  window.addEventListener('pointermove', onPointerMove)
+  window.addEventListener('pointerup', endDrag)
+  window.addEventListener('pointercancel', endDrag)
+}
+
+function onPointerMove(event: PointerEvent): void {
+  const el = strip.value
+  if (!drag || !el || event.pointerId !== drag.pointerId) return
+  const dx = event.clientX - drag.startX
+  if (!drag.moved) {
+    if (Math.abs(dx) < DRAG_THRESHOLD_PX) return
+    drag.moved = true
+    dragging.value = true
+  }
+  el.scrollLeft = drag.startScroll - dx
+}
+
+function endDrag(): void {
+  window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerup', endDrag)
+  window.removeEventListener('pointercancel', endDrag)
+  if (drag?.moved) suppressClick = true
+  drag = null
+  dragging.value = false
+}
+
+function onClickCapture(event: MouseEvent): void {
+  if (!suppressClick) return
+  suppressClick = false
+  event.stopPropagation()
+  event.preventDefault()
+}
+
+onUnmounted(endDrag)
 
 // La barra se desplaza sola para que la luna abierta quede a la vista
 watch(
@@ -31,7 +89,14 @@ watch(
         <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
       </svg>
     </button>
-    <ol ref="strip" class="moons">
+    <ol
+      ref="strip"
+      class="moons"
+      :class="{ dragging }"
+      @wheel="onWheel"
+      @pointerdown="onPointerDown"
+      @click.capture="onClickCapture"
+    >
       <li v-for="month in places.months" :key="month.id">
         <button
           type="button"
@@ -94,6 +159,19 @@ button {
 
 .moons::-webkit-scrollbar {
   display: none;
+}
+
+/* Solo con ratón: la mano indica que se puede arrastrar */
+@media (hover: hover) and (pointer: fine) {
+  .moons {
+    cursor: grab;
+  }
+
+  .moons.dragging,
+  .moons.dragging .moon {
+    cursor: grabbing;
+    user-select: none;
+  }
 }
 
 .moon {

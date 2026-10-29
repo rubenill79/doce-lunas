@@ -26,7 +26,8 @@ export interface MonthEntry {
   text: string
   photos: string[]
   model: ModelSpec
-  camera?: { zoom: number; pitch: number; bearing: number }
+  /** Cámara al abrir el recuerdo; lo que falte se calcula (zoom por la escala del modelo) o es el valor estándar */
+  camera?: { zoom?: number; pitch?: number; bearing?: number }
 }
 
 /** Desplaza el centro del mapa en metros aprox. (solo para los datos de ejemplo). */
@@ -64,7 +65,7 @@ export const MONTHS: MonthEntry[] = [
   // Con la posición de places.json, a la inclinación habitual (62°) un edificio de delante tapa el banco
   {
     ...placeholder(1, nearCenter(0, 0), { url: 'models/bench.glb', scale: 5 }),
-    camera: { zoom: 19, pitch: 45, bearing: -20 },
+    camera: { pitch: 45 },
   },
   placeholder(2, nearCenter(250, 120), { url: 'models/bench.glb', scale: 5 }),
   // Recuerdo 3, la casa: una habitación abierta pegada a la fachada sur del bloque (scripts/build-room-glb.mjs).

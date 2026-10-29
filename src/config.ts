@@ -17,7 +17,8 @@ export const MAP_BEARING = -20
  */
 export const MAP_BOUNDS_PADDING_DEG = 0.12
 export const MAP_MIN_ZOOM = 5
-export const MAP_MAX_ZOOM = 19
+/** La foto satélite de Mapbox llega al zoom 22; los modelos pequeños (el banco, la habitación) se ven bien de cerca. */
+export const MAP_MAX_ZOOM = 22
 export const MAP_MAX_PITCH = 80
 
 export const TERRAIN_EXAGGERATION = 1.3
