@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- Página independiente: se sirve sin sesión, así que no carga nada de la web (ni el bundle ni Mapbox) -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"
+    />
+    <link rel="icon" href="data:," />
+    <title>Doce Recuerdos</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #0b1020;
+        color: #f4f1ea;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+        background:
+          radial-gradient(ellipse 70% 45% at 50% 0%, rgb(255 211 107 / 0.14), transparent 70%),
+          radial-gradient(ellipse 60% 40% at 50% 100%, rgb(255 211 107 / 0.07), transparent 70%), #0b1020;
+      }
+      main {
+        width: min(22rem, 100%);
+        display: grid;
+        justify-items: center;
+        gap: 1.4rem;
+        text-align: center;
+        animation: entra 0.7s ease-out both;
+      }
+      .sello {
+        display: grid;
+        place-items: center;
+        width: 4.2rem;
+        height: 4.2rem;
+        border: 2px solid #ffd36b;
+        border-radius: 50%;
+        color: #ffd36b;
+        box-shadow: 0 0 2.2rem rgb(255 211 107 / 0.25);
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.7rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      p {
+        margin: 0.35rem 0 0;
+        color: rgb(244 241 234 / 0.7);
+        line-height: 1.4;
+      }
+      form {
+        width: 100%;
+        display: grid;
+        gap: 0.8rem;
+      }
+      .campo {
+        position: relative;
+      }
+      input {
+        width: 100%;
+        padding: 0.95rem 4.6rem 0.95rem 1rem;
+        border: 1px solid rgb(244 241 234 / 0.25);
+        border-radius: 14px;
+        background: rgb(255 255 255 / 0.08);
+        color: inherit;
+        font: inherit;
+        font-size: 1.05rem; /* 16 px o más: iOS no hace zoom al enfocar */
+        letter-spacing: 0.02em;
+      }
+      input::placeholder {
+        color: rgb(244 241 234 / 0.4);
+      }
+      input:focus-visible {
+        outline: 2px solid #ffd36b;
+        outline-offset: 2px;
+      }
+      .ver {
+        position: absolute;
+        top: 50%;
+        right: 0.5rem;
+        transform: translateY(-50%);
+        padding: 0.5rem 0.6rem;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: rgb(244 241 234 / 0.7);
+        font: inherit;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      .entrar {
+        padding: 0.95rem 1rem;
+        border: 0;
+        border-radius: 14px;
+        background: #ffd36b;
+        color: #0b1020;
+        font: inherit;
+        font-size: 1.05rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .entrar:active {
+        transform: scale(0.98);
+      }
+      .entrar:focus-visible,
+      .ver:focus-visible {
+        outline: 2px solid #f4f1ea;
+        outline-offset: 2px;
+      }
+      .error {
+        margin: 0;
+        padding: 0.65rem 0.8rem;
+        border-radius: 12px;
+        background: rgb(255 120 120 / 0.14);
+        color: #ffb4b4;
+        font-size: 0.95rem;
+      }
+      .error[hidden] {
+        display: none;
+      }
+      @keyframes entra {
+        from {
+          opacity: 0;
+          transform: translateY(0.6rem);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        main {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="sello" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
+          <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2.2 0 3.7 1.2 4.5 2.6h3C14.3 6.2 15.8 5 18 5c3.3 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z" />
+        </svg>
+      </div>
+      <div>
+        <h1>Doce Recuerdos</h1>
+        <p>Esta web es privada.<br />Escribe la contraseña para entrar.</p>
+      </div>
+      <form method="post" action="/api/login">
+        <input type="hidden" name="volver" value="/" />
+        <p class="error" id="error" role="alert" hidden>Esa contraseña no es correcta.</p>
+        <div class="campo">
+          <input
+            id="clave"
+            name="clave"
+            type="password"
+            placeholder="Contraseña"
+            aria-label="Contraseña"
+            autocomplete="current-password"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
+            required
+            autofocus
+          />
+          <button class="ver" id="ver" type="button" aria-pressed="false">Mostrar</button>
+        </div>
+        <button class="entrar" type="submit">Entrar</button>
+      </form>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search)
+      const volver = params.get('volver')
+      // Solo rutas de esta web: nada de //otra.web
+      if (volver && /^\/(?![/\\])/.test(volver)) document.querySelector('input[name=volver]').value = volver
+      const clave = document.getElementById('clave')
+      if (params.has('error')) {
+        document.getElementById('error').hidden = false
+        clave.focus()
+      }
+      const ver = document.getElementById('ver')
+      ver.addEventListener('click', () => {
+        const visible = clave.type === 'text'
+        clave.type = visible ? 'password' : 'text'
+        ver.textContent = visible ? 'Mostrar' : 'Ocultar'
+        ver.setAttribute('aria-pressed', String(!visible))
+        clave.focus()
+      })
+    </script>
+  </body>
+</html>

@@ -11,6 +11,7 @@
   "dependencies": {
     "@tresjs/cientos": "^5.10.1",
     "@tresjs/core": "^5.10.1",
+    "@vercel/functions": "^3.10.5",
     "mapbox-gl": "^3.34.1",
     "pinia": "^4.1.0",
     "three": "^0.186.1",
