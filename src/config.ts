@@ -29,7 +29,7 @@ export const JOURNEY_PITCH = 50
 /** Largo del tren en pantalla (px CSS) durante el viaje, para que se vea igual desde cualquier zoom. */
 export const TRAIN_SCREEN_PX = 40
 
-/** Cámara al abrir un mes. La hoja inferior tapa parte del mapa: se reserva ese alto para que el modelo quede visible. */
+/** Cámara al abrir un recuerdo. La hoja inferior tapa parte del mapa: se reserva ese alto para que el modelo quede visible. */
 export const MONTH_FOCUS_ZOOM = 16.9
 /** Escala del modelo para la que vale MONTH_FOCUS_ZOOM: con otra escala el zoom se ajusta solo, y el modelo ocupa siempre un tamaño parecido en pantalla. */
 export const MONTH_FOCUS_REF_SCALE = 60
@@ -43,7 +43,7 @@ export const FAR_KM = 100
 export const OVERVIEW_PITCH = 45
 export const HALO_MAX_ZOOM = 14
 
-/** Query param que activa el modo preview (ver los 12 meses sin esperar). Poco obvio a propósito. */
+/** Query param que activa el modo preview (ver los 12 recuerdos sin esperar). Poco obvio a propósito. */
 export const PREVIEW_PARAM = 'luna'
 
 /** Query param del editor de posiciones. Solo funciona con `npm run dev`; no existe en el build. */
@@ -52,7 +52,7 @@ export const EDITOR_PARAM = 'editar'
 /** TEMPORAL: query param para comparar estilos de mapa (ver map/setupMap.ts). Solo con `npm run dev`. */
 export const STYLE_PARAM = 'estilo'
 
-/** Fecha de desbloqueo (ISO yyyy-mm-dd) del mes `id` (1..12): START_DATE + (id - 1) días. */
+/** Fecha de desbloqueo (ISO yyyy-mm-dd) del recuerdo `id` (1..12): START_DATE + (id - 1) días. */
 export function unlockDate(id: number): string {
   const [y, m, d] = START_DATE.split('-').map(Number) as [number, number, number]
   // Date.UTC evita desfases por zona horaria / horario de verano

@@ -31,7 +31,7 @@ export interface JourneyEntry {
   id: string
   /** [salida de la ida, llegada de la ida] */
   stations: [string, string]
-  /** Mes que, al desbloquearse, activa el viaje (y hace visibles sus estaciones) */
+  /** Recuerdo que, al desbloquearse, activa el viaje (y hace visibles sus estaciones) */
   monthId: number
   /** Trazado de la vía, de la primera estación a la segunda */
   route: LngLat[]
@@ -41,8 +41,8 @@ export const JOURNEYS: JourneyEntry[] = [
   {
     id: 'madrid-sevilla',
     stations: ['madrid-atocha', 'sevilla-santa-justa'],
-    // PLACEHOLDER: el mes 7 es el de ejemplo ubicado en Sevilla
-    monthId: 7,
+    // El recuerdo 10 es el de Sevilla (ver data/months.ts)
+    monthId: 10,
     // Vía real de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL). Ver scripts/build-route.mjs
     route: madridSevilla.geometry.coordinates as LngLat[],
   },

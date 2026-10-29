@@ -15,7 +15,7 @@ export interface PlaceOverride {
 }
 
 export interface PlacesFile {
-  /** Por id del mes ("1".."12") */
+  /** Por id del recuerdo ("1".."12") */
   months: Record<string, PlaceOverride>
   /** Por id de estación */
   stations: Record<string, PlaceOverride>

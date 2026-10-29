@@ -15,7 +15,7 @@ export interface ModelSpec {
   elevation?: number
 }
 
-/** Un hito del calendario. Único sitio donde se edita el contenido de la web. */
+/** Un recuerdo del calendario. Único sitio donde se edita el contenido de la web. */
 export interface MonthEntry {
   /** 1..12 */
   id: number
@@ -46,7 +46,7 @@ function placeholder(
 ): MonthEntry {
   return {
     id,
-    title: `Mes ${id}${label} (placeholder)`,
+    title: `Recuerdo ${id}${label} (placeholder)`,
     date: unlockDate(id),
     coords,
     text: 'Texto de ejemplo.',
@@ -67,10 +67,11 @@ export const MONTHS: MonthEntry[] = [
   placeholder(5, nearCenter(-700, 400), { scale: 80 }),
   // A partir de aquí, fuera de la vista inicial: zona de Madrid (varios km)
   placeholder(6, nearCenter(4000, 2500), { scale: 150 }),
-  placeholder(7, [-5.9926, 37.3861], { scale: 150 }, ' · Sevilla'),
+  placeholder(7, nearCenter(-12000, 8000), { scale: 150 }),
   placeholder(8, nearCenter(-6500, -3000), { scale: 150 }),
   placeholder(9, nearCenter(9000, -6000), { scale: 150 }),
-  placeholder(10, nearCenter(-12000, 8000), { scale: 150 }),
+  // El de Sevilla es el 10 (activa el viaje en tren, ver journeys.ts)
+  placeholder(10, [-5.9926, 37.3861], { scale: 150 }, ' · Sevilla'),
   placeholder(11, nearCenter(15000, 3000), { scale: 150 }),
   placeholder(12, nearCenter(-17000, -19000), { scale: 150 }),
 ]

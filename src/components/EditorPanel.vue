@@ -28,7 +28,7 @@ const items = computed<Item[]>(() => [
     ref: `months:${m.id}`,
     kind: 'months' as const,
     id: String(m.id),
-    label: `Mes ${m.id} · ${m.title}`,
+    label: `Recuerdo ${m.id} · ${m.title}`,
     coords: m.coords,
     model: m.model,
   })),
@@ -113,7 +113,7 @@ const statusText = computed(() => {
     <div v-if="open" class="body">
       <select v-model="selectedRef" data-testid="editor-select">
         <option value="" disabled>Elige qué colocar…</option>
-        <optgroup label="Meses">
+        <optgroup label="Recuerdos">
           <option v-for="i in months" :key="i.ref" :value="i.ref">{{ i.label }}</option>
         </optgroup>
         <optgroup label="Estaciones">
@@ -138,7 +138,7 @@ const statusText = computed(() => {
           <input type="range" min="0" max="200" step="1" :value="elevation" @input="patch({ elevation: toNumber($event) })" />
         </label>
       </template>
-      <p v-else class="hint">Primero elige un mes o una estación.</p>
+      <p v-else class="hint">Primero elige un recuerdo o una estación.</p>
 
       <p class="status" :class="places.saveState" data-testid="editor-status">{{ statusText }}</p>
     </div>

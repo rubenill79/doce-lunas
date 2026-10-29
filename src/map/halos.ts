@@ -41,7 +41,7 @@ export function createHalos(map: MapboxMap, onSelect: (id: number) => void): Hal
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'halo'
-    button.setAttribute('aria-label', `Mes ${item.id}`)
+    button.setAttribute('aria-label', `Recuerdo ${item.id}`)
     const ring = document.createElement('span')
     ring.className = 'halo__ring'
     const core = document.createElement('span')
