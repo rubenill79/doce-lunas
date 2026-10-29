@@ -24,6 +24,14 @@ export const MAP_MAX_PITCH = 80
 export const TERRAIN_EXAGGERATION = 1.3
 
 /**
+ * Zoom máximo de las teselas del DEM. Con el detalle completo (14, ~4 m por punto) el DEM recoge trincheras,
+ * túneles y rampas de las ciudades y la foto satélite se estira sobre ellos: la plaza de Castilla de Madrid
+ * queda como un cráter y los recuerdos situados ahí se hunden. Con 11 (~30 m por punto) las ciudades quedan
+ * planas y las lomas de Algete se ven igual; por debajo del zoom 11 no cambia nada.
+ */
+export const TERRAIN_DEM_MAX_ZOOM = 11
+
+/**
  * Maquetas de edificios 3D alrededor de cada sitio, visibles desde más lejos que los de Standard
  * (que empiezan en el zoom 15 y no es ajustable; los datos de Mapbox no traen edificios por debajo).
  * Vienen de OpenStreetMap, horneados con scripts/build-buildings.mjs. Crecen del suelo entre

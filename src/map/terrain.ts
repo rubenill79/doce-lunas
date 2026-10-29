@@ -1,5 +1,5 @@
 import type { Map as MapboxMap } from 'mapbox-gl'
-import { TERRAIN_EXAGGERATION } from '@/config'
+import { TERRAIN_DEM_MAX_ZOOM, TERRAIN_EXAGGERATION } from '@/config'
 
 const DEM_SOURCE_ID = 'mapbox-dem'
 const SKY_LAYER_ID = 'sky'
@@ -12,7 +12,7 @@ export function enableTerrain(map: MapboxMap): void {
       type: 'raster-dem',
       url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
       tileSize: 512,
-      maxzoom: 14,
+      maxzoom: TERRAIN_DEM_MAX_ZOOM,
     })
   }
   map.setTerrain({ source: DEM_SOURCE_ID, exaggeration: TERRAIN_EXAGGERATION })
