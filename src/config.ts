@@ -24,12 +24,14 @@ export const MAP_MAX_PITCH = 80
 export const TERRAIN_EXAGGERATION = 1.3
 
 /**
- * Zoom máximo de las teselas del DEM. Con el detalle completo (14, ~4 m por punto) el DEM recoge trincheras,
- * túneles y rampas de las ciudades y la foto satélite se estira sobre ellos: la plaza de Castilla de Madrid
- * queda como un cráter y los recuerdos situados ahí se hunden. Con 11 (~30 m por punto) las ciudades quedan
- * planas y las lomas de Algete se ven igual; por debajo del zoom 11 no cambia nada.
+ * Zoom máximo de las teselas del DEM, es decir, el detalle del relieve: con 14 son ~4 m por punto y con 9 ~115 m.
+ * Con el detalle completo el DEM recoge trincheras, túneles y rampas de las ciudades, y la foto satélite se estira
+ * sobre ellos: la plaza de Castilla de Madrid queda como un cráter y el suelo se ve irregular de cerca. Medido alrededor
+ * de los recuerdos (±100 m, residuo respecto a un plano): en Madrid la ondulación baja de 1,6–8 m con el 14 y 1,5–3,5 m
+ * con el 11 a 0,2–0,7 m con el 9. La sierra y las lomas de Algete se conservan (las pendientes reales
+ * siguen ahí) y por debajo del zoom 9 el relieve es idéntico.
  */
-export const TERRAIN_DEM_MAX_ZOOM = 11
+export const TERRAIN_DEM_MAX_ZOOM = 9
 
 /**
  * Maquetas de edificios 3D alrededor de cada sitio, visibles desde más lejos que los de Standard
