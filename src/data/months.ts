@@ -1,5 +1,20 @@
 import { MAP_CENTER, unlockDate } from '@/config'
 
+/** [lng, lat] */
+export type LngLat = [number, number]
+
+/** Cómo se coloca un .glb en el mapa. */
+export interface ModelSpec {
+  /** Ruta al .glb, relativa a `public/` (p. ej. `models/casa.glb`) */
+  url: string
+  /** Factor uniforme sobre el tamaño del .glb (1 unidad = 1 metro) */
+  scale: number
+  /** Euler [x, y, z] en grados */
+  rotation?: [number, number, number]
+  /** Metros sobre el terreno */
+  elevation?: number
+}
+
 /** Un hito del calendario. Único sitio donde se edita el contenido de la web. */
 export interface MonthEntry {
   /** 1..12 */
@@ -7,25 +22,15 @@ export interface MonthEntry {
   title: string
   /** Fecha de desbloqueo (ISO yyyy-mm-dd) */
   date: string
-  /** [lng, lat] */
-  coords: [number, number]
+  coords: LngLat
   text: string
   photos: string[]
-  model: {
-    /** Ruta al .glb, relativa a `public/` (p. ej. `models/casa.glb`) */
-    url: string
-    /** Factor uniforme sobre el tamaño del .glb (1 unidad = 1 metro) */
-    scale: number
-    /** Euler [x, y, z] en grados */
-    rotation?: [number, number, number]
-    /** Metros sobre el terreno */
-    elevation?: number
-  }
+  model: ModelSpec
   camera?: { zoom: number; pitch: number; bearing: number }
 }
 
 /** Desplaza el centro del mapa en metros aprox. (solo para los datos de ejemplo). */
-function nearCenter(eastM: number, northM: number): [number, number] {
+function nearCenter(eastM: number, northM: number): LngLat {
   const [lng, lat] = MAP_CENTER
   const dLat = northM / 111_320
   const dLng = eastM / (111_320 * Math.cos((lat * Math.PI) / 180))
@@ -35,8 +40,8 @@ function nearCenter(eastM: number, northM: number): [number, number] {
 /** Atajo para los datos de ejemplo: todos usan el mismo .glb placeholder. */
 function placeholder(
   id: number,
-  coords: [number, number],
-  model: Partial<MonthEntry['model']> = {},
+  coords: LngLat,
+  model: Partial<ModelSpec> = {},
   label = '',
 ): MonthEntry {
   return {

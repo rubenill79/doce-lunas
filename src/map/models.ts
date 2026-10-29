@@ -1,17 +1,33 @@
-import type { Map as MapboxMap } from 'mapbox-gl'
-import type { MonthEntry } from '@/data/months'
+import type { GeoJSONSource, Map as MapboxMap, ModelLayerSpecification, Point } from 'mapbox-gl'
+import type { LngLat, ModelSpec } from '@/data/months'
 
-// Modelos 3D sobre el mapa con la capa `model` nativa (mapbox-gl >= 3.x):
-// una fuente GeoJSON con un punto por mes + una capa `model` cuyas propiedades
-// (modelo, escala, rotación, traslación) salen de las `properties` de cada punto.
+// Modelos 3D sobre el mapa con la capa `model` nativa (mapbox-gl >= 3.x).
 //
-// Limitación conocida (style spec): con fuentes GeoJSON, `model-opacity` solo
-// admite expresiones de zoom, no por feature. Para distinguir meses bloqueados
-// de desbloqueados habrá que usar dos capas con `filter` (o `model-color`).
-// Tampoco hay animaciones glTF: cualquier movimiento se hace cambiando propiedades.
+// Cada elemento (mes, estación) tiene su PROPIA capa `model` con valores literales de escala,
+// giro y altura, sobre una fuente GeoJSON compartida por grupo y filtrada por `key`. Se hace así
+// porque:
+//  - Mapbox convierte en texto las propiedades de tipo array de un GeoJSON, así que
+//    `['get', 'scale']` no se puede evaluar bien por feature (lo comprobé en ejecución).
+//  - Con GeoJSON, `model-opacity` no admite expresiones por feature, pero sí por capa: el aspecto
+//    de bloqueado/desbloqueado y las transiciones se podrán controlar capa a capa.
+//  - El editor y el viaje en tren cambian propiedades con `setPaintProperty`.
+// Tampoco hay animaciones glTF: todo movimiento se hace cambiando propiedades.
 
-const SOURCE_ID = 'months'
-export const MODELS_LAYER_ID = 'months-models'
+export interface PlacedModel {
+  /** Identificador único dentro del grupo */
+  key: string
+  coords: LngLat
+  model: ModelSpec
+}
+
+export interface ModelGroup {
+  sourceId: string
+  layerPrefix: string
+}
+
+export function layerIdOf(group: ModelGroup, key: string): string {
+  return `${group.layerPrefix}${key}`
+}
 
 /** Clave con la que se registra cada .glb en el estilo (un mismo .glb se carga una sola vez). */
 function modelKey(url: string): string {
@@ -23,74 +39,92 @@ function absoluteUrl(url: string): string {
   return new URL(`${import.meta.env.BASE_URL}${url}`, window.location.href).href
 }
 
-/** Propiedades de cada punto; la capa `model` las lee con `['get', ...]`. */
-interface MonthProperties {
-  id: number
-  model: string
-  scale: [number, number, number]
-  rotation: [number, number, number]
-  translation: [number, number, number]
-}
-
-function toFeature(m: MonthEntry): GeoJSON.Feature<GeoJSON.Point, MonthProperties> {
-  const s = m.model.scale
+function toCollection(items: PlacedModel[]): GeoJSON.FeatureCollection<GeoJSON.Point> {
   return {
-    type: 'Feature',
-    geometry: { type: 'Point', coordinates: m.coords },
-    properties: {
-      id: m.id,
-      model: modelKey(m.model.url),
-      scale: [s, s, s],
-      // Euler en grados
-      rotation: m.model.rotation ?? [0, 0, 0],
-      // [este, norte, altura] en metros respecto al punto; la altura se suma al
-      // terreno porque `model-elevation-reference` es "ground" por defecto
-      translation: [0, 0, m.model.elevation ?? 0],
-    },
+    type: 'FeatureCollection',
+    features: items.map((i) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: i.coords },
+      properties: { key: i.key },
+    })),
   }
 }
 
-/**
- * Registra los .glb y pinta un modelo por mes. Llamar tras `style.load`.
- * `onSelect` recibe el `id` del mes al hacer clic/tap en su modelo.
- */
-export function addMonthModels(
-  map: MapboxMap,
-  months: MonthEntry[],
-  onSelect: (id: number) => void,
-): void {
-  for (const m of months) {
-    const key = modelKey(m.model.url)
-    if (!map.hasModel(key)) map.addModel(key, absoluteUrl(m.model.url))
+/** Propiedades de pintado de un modelo. Rotación en grados; traslación en metros. */
+export function modelPaint(m: ModelSpec): NonNullable<ModelLayerSpecification['paint']> {
+  return {
+    'model-scale': [m.scale, m.scale, m.scale],
+    'model-rotation': m.rotation ?? [0, 0, 0],
+    // [este, norte, altura]: la altura se suma al terreno porque `model-elevation-reference`
+    // es "ground" por defecto
+    'model-translation': [0, 0, m.elevation ?? 0],
+    // Que el modelo no quede plano con la luz del estilo
+    'model-emissive-strength': 0.4,
+  }
+}
+
+/** Registra los .glb y crea la fuente y una capa por elemento. Llamar tras `style.load`. */
+export function addPlacedModels(map: MapboxMap, group: ModelGroup, items: PlacedModel[]): string[] {
+  for (const { model } of items) {
+    const key = modelKey(model.url)
+    if (!map.hasModel(key)) map.addModel(key, absoluteUrl(model.url))
   }
 
-  map.addSource(SOURCE_ID, {
-    type: 'geojson',
-    data: { type: 'FeatureCollection', features: months.map(toFeature) },
-  })
+  map.addSource(group.sourceId, { type: 'geojson', data: toCollection(items) })
 
-  map.addLayer({
-    id: MODELS_LAYER_ID,
-    type: 'model',
-    source: SOURCE_ID,
-    layout: { 'model-id': ['get', 'model'] },
-    paint: {
-      'model-scale': ['get', 'scale'],
-      'model-rotation': ['get', 'rotation'],
-      'model-translation': ['get', 'translation'],
-      // Que el modelo no quede plano con la luz del estilo
-      'model-emissive-strength': 0.4,
-    },
+  return items.map((item) => {
+    const id = layerIdOf(group, item.key)
+    map.addLayer({
+      id,
+      type: 'model',
+      source: group.sourceId,
+      filter: ['==', ['get', 'key'], item.key],
+      layout: { 'model-id': modelKey(item.model.url) },
+      paint: modelPaint(item.model),
+    })
+    return id
   })
+}
 
-  map.on('click', MODELS_LAYER_ID, (e) => {
-    const id: unknown = e.features?.[0]?.properties?.id
-    if (typeof id === 'number') onSelect(id)
+/** Aplica al mapa nuevas posiciones/escalas (las del editor). El .glb de cada elemento no cambia. */
+export function updatePlacedModels(map: MapboxMap, group: ModelGroup, items: PlacedModel[]): void {
+  map.getSource<GeoJSONSource>(group.sourceId)?.setData(toCollection(items))
+  for (const item of items) {
+    const id = layerIdOf(group, item.key)
+    if (!map.getLayer(id)) continue
+    setModelPaint(map, id, item.model)
+  }
+}
+
+/** Aplica escala, giro y altura a una capa de modelo ya creada. */
+export function setModelPaint(map: MapboxMap, layerId: string, m: ModelSpec): void {
+  const paint = modelPaint(m)
+  map.setPaintProperty(layerId, 'model-scale', paint['model-scale'])
+  map.setPaintProperty(layerId, 'model-rotation', paint['model-rotation'])
+  map.setPaintProperty(layerId, 'model-translation', paint['model-translation'])
+}
+
+export interface ModelTarget {
+  layerIds: string[]
+  onSelect: (key: string) => void
+}
+
+/** Clic/tap en un modelo (el de más arriba) y cursor de mano al pasar por encima. */
+export function bindModelClicks(map: MapboxMap, targets: ModelTarget[]): void {
+  const hit = (point: Point): { target: ModelTarget; key: string } | null => {
+    for (const target of targets) {
+      const feature = map.queryRenderedFeatures(point, { layers: target.layerIds })[0]
+      const key: unknown = feature?.properties?.key
+      if (typeof key === 'string') return { target, key }
+    }
+    return null
+  }
+
+  map.on('click', (e) => {
+    const found = hit(e.point)
+    if (found) found.target.onSelect(found.key)
   })
-  map.on('mouseenter', MODELS_LAYER_ID, () => {
-    map.getCanvas().style.cursor = 'pointer'
-  })
-  map.on('mouseleave', MODELS_LAYER_ID, () => {
-    map.getCanvas().style.cursor = ''
+  map.on('mousemove', (e) => {
+    map.getCanvas().style.cursor = hit(e.point) ? 'pointer' : ''
   })
 }
