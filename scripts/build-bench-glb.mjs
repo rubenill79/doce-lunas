@@ -110,11 +110,14 @@ function sit(who, { cx, torso, head, lean, tilt, longHair, eyesClosed, armsAroun
   for (const side of [-1, 1]) {
     if (armsAround && side === 1) continue // este brazo rodea a la otra persona por detrás
     const [outer0, outer1] = side < 0 ? [cx - 0.145, cx - 0.1] : [cx + 0.1, cx + 0.145]
-    const [in0, in1] = side < 0 ? [cx - 0.1, cx - 0.04] : [cx + 0.04, cx + 0.1]
-    skin.tiltedBox(outer0, outer1, KNEE + 0.03, sleeveEnd, -0.075, -0.005, upper) // brazo
+    // El antebrazo arranca en el codo (abajo del brazo, a su misma profundidad) y sale hacia delante por el costado del tronco,
+    // un poco metido en él: así la mano que asoma por delante se ve unida al brazo. Si el antebrazo empezara dentro del
+    // tronco, quedaría tapado y la mano parecería flotar sola delante de la barriga.
+    const [fore0, fore1] = side < 0 ? [cx - 0.13, cx - 0.07] : [cx + 0.07, cx + 0.13]
+    skin.tiltedBox(outer0, outer1, KNEE, sleeveEnd, -0.075, -0.005, upper) // brazo, hasta el codo
     if (sleeveEnd < armTop) top.tiltedBox(outer0 - 0.004, outer1 + 0.004, sleeveEnd, armTop, -0.079, -0.001, upper) // manga corta
-    skin.tiltedBox(in0, in1, KNEE, KNEE + 0.05, -0.04, 0.075, upper) // antebrazo
-    skin.tiltedBox(in0 + 0.005, in1 - 0.005, KNEE, KNEE + 0.04, 0.075, 0.13, upper) // mano
+    skin.tiltedBox(fore0, fore1, KNEE, KNEE + 0.05, -0.075, 0.075, upper) // antebrazo
+    skin.tiltedBox(fore0 + 0.005, fore1 - 0.005, KNEE, KNEE + 0.04, 0.075, 0.13, upper) // mano, apoyada en el muslo
   }
 
   // Cuello y cabeza (ojos abiertos, o cerrados como dos rayas) con las cejas, del color del pelo
