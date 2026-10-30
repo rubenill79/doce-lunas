@@ -1,15 +1,17 @@
 import mapboxgl from 'mapbox-gl'
 import type {
   FillExtrusionLayerSpecification,
-  GeoJSONSourceSpecification,
   Map as MapboxMap,
   StyleSpecification,
+  VectorSourceSpecification,
 } from 'mapbox-gl'
 import {
-  BUILDINGS_DATA_URL,
   BUILDINGS_HANDOFF_ZOOM,
   BUILDINGS_MIN_ZOOM,
   BUILDINGS_RISE_ZOOMS,
+  CITY_BUILDINGS_BOUNDS,
+  CITY_BUILDINGS_MAX_ZOOM,
+  CITY_BUILDINGS_TILES,
   MAP_BEARING,
   MAP_CENTER,
   MAP_MAX_PITCH,
@@ -54,7 +56,7 @@ function standardOverSatellite(lightPreset: string): StyleSpecification {
     ...base,
     sources: {
       'satelite-lejos': { type: 'raster', url: 'mapbox://mapbox.satellite', tileSize: 256 },
-      'edificios-maqueta': buildings.source,
+      ...buildings.sources,
     },
     layers: [
       {
@@ -64,28 +66,37 @@ function standardOverSatellite(lightPreset: string): StyleSpecification {
         slot: 'bottom',
         paint: { 'raster-emissive-strength': 0.5 },
       },
-      buildings.layer,
+      ...buildings.layers,
     ],
   }
 }
 
 /**
- * Maquetas de edificios de OpenStreetMap alrededor de cada sitio colocado (ver BUILDINGS_* en
- * config.ts). Mismo color y mismo slot `middle` que la capa `3d-building` de Standard, para recibir
- * su luz y que el relevo al acercarse no se note; y crecen del suelo igual que ella.
+ * Edificios de OpenStreetMap de las ciudades, en teselas vectoriales estáticas (ver BUILDINGS_* y CITY_BUILDINGS_* en
+ * config.ts). Mismo color y mismo slot `middle` que la capa `3d-building` de Standard, para recibir su luz y que el
+ * relevo al acercarse no se note; y crecen del suelo igual que ella. Una fuente y una capa por grupo de ciudades:
+ * los `bounds` evitan que Mapbox pida teselas fuera de donde existen (Madrid y Sevilla están a 400 km).
  */
-function buildingModels(): { source: GeoJSONSourceSpecification; layer: FillExtrusionLayerSpecification } {
-  return {
-    source: {
-      type: 'geojson',
-      // Mapbox lo pide desde un worker: mejor URL absoluta
-      data: new URL(`${import.meta.env.BASE_URL}${BUILDINGS_DATA_URL}`, window.location.href).href,
+function buildingModels(): { sources: Record<string, VectorSourceSpecification>; layers: FillExtrusionLayerSpecification[] } {
+  // Plantilla absoluta (la piden los workers); no se pasa por `new URL` porque codificaría las llaves de {z}/{x}/{y}
+  const tiles = `${new URL(import.meta.env.BASE_URL, window.location.href).href}${CITY_BUILDINGS_TILES}`
+  const sources: Record<string, VectorSourceSpecification> = {}
+  const layers: FillExtrusionLayerSpecification[] = []
+  for (const [name, bounds] of Object.entries(CITY_BUILDINGS_BOUNDS)) {
+    const id = `edificios-${name}`
+    sources[id] = {
+      type: 'vector',
+      tiles: [tiles],
+      minzoom: BUILDINGS_MIN_ZOOM,
+      maxzoom: CITY_BUILDINGS_MAX_ZOOM,
+      bounds,
       attribution: '© colaboradores de OpenStreetMap',
-    },
-    layer: {
-      id: 'edificios-maqueta',
+    }
+    layers.push({
+      id,
       type: 'fill-extrusion',
-      source: 'edificios-maqueta',
+      source: id,
+      'source-layer': 'building',
       slot: 'middle',
       minzoom: BUILDINGS_MIN_ZOOM,
       maxzoom: BUILDINGS_HANDOFF_ZOOM,
@@ -105,8 +116,9 @@ function buildingModels(): { source: GeoJSONSourceSpecification; layer: FillExtr
           1,
         ],
       },
-    },
+    })
   }
+  return { sources, layers }
 }
 
 const STYLES: Record<MapStyleName, string | StyleSpecification> = {

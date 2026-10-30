@@ -36,7 +36,15 @@ src/map/         setupMap.ts, terrain.ts, models.ts, flyTo.ts
 src/stores/      calendar.ts (Pinia)
 src/data/        months.ts  (los 12 hitos: único sitio donde se edita el contenido)
 src/config.ts    fecha de inicio, centro del mapa, zoom, modo preview
+scripts/         generadores: build-*-glb.mjs (modelos 3D a mano) y build-city-buildings.mjs (edificios de las ciudades)
+public/data/ciudad/  teselas vectoriales gzip de los edificios de Madrid, Alcobendas, Sanse, Algete y Sevilla (generadas, no se editan)
 ```
+
+Los edificios 3D de las ciudades salen de OpenStreetMap (ODbL, se acredita en la fuente del mapa). Para regenerarlos:
+`node scripts/build-city-buildings.mjs --cache <carpeta>` (20-30 min la primera vez) y copiar a `CITY_BUILDINGS_BOUNDS`
+de `src/config.ts` los límites que imprime. El detalle por zoom (cuántos edificios entran en cada nivel) está en la
+tabla `LOD` del script: es lo que hay que ajustar si el móvil va justo. Las teselas van ya comprimidas con gzip y se
+sirven con `Content-Encoding: gzip` (`vercel.json` en producción, `vite-plugins/city-tiles.ts` en dev y en preview).
 
 ## Convenciones
 

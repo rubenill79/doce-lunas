@@ -33,14 +33,25 @@ export const TERRAIN_EXAGGERATION = 1.3
 export const TERRAIN_DEM_MAX_ZOOM = 9
 
 /**
- * Maquetas de edificios 3D alrededor de cada sitio, visibles desde más lejos que los de Standard
- * (que empiezan en el zoom 15 y no es ajustable; los datos de Mapbox no traen edificios por debajo).
- * Vienen de OpenStreetMap, horneados con scripts/build-buildings.mjs. Crecen del suelo entre
- * BUILDINGS_MIN_ZOOM y +BUILDINGS_RISE_ZOOMS, y se retiran en BUILDINGS_HANDOFF_ZOOM, cuando los de
- * Standard ya tienen su altura completa (la alcanzan en el 15,3).
+ * Edificios 3D de las ciudades (Madrid, Alcobendas, San Sebastián de los Reyes, Algete y Sevilla), visibles desde mucho
+ * más lejos que los de Standard (que empiezan en el zoom 15 y no es ajustable; los datos de Mapbox no traen edificios
+ * por debajo). Vienen de OpenStreetMap, horneados en teselas vectoriales con scripts/build-city-buildings.mjs: cuanto
+ * más lejos, menos edificios (solo los grandes y los altos), y el mapa descarga solo las teselas que ve. Crecen del suelo
+ * entre BUILDINGS_MIN_ZOOM y +BUILDINGS_RISE_ZOOMS, y se retiran en BUILDINGS_HANDOFF_ZOOM, cuando los de Standard ya
+ * tienen su altura completa (la alcanzan en el 15,3).
  */
-export const BUILDINGS_DATA_URL = 'data/buildings.geojson'
-export const BUILDINGS_MIN_ZOOM = 13
+export const CITY_BUILDINGS_TILES = 'data/ciudad/{z}/{x}/{y}.pbf'
+/** Zoom máximo de las teselas horneadas: por encima se reutilizan ampliadas (llevan todos los edificios medianos). */
+export const CITY_BUILDINGS_MAX_ZOOM = 14
+/**
+ * Límites [oeste, sur, este, norte] de cada fuente: dentro de ellos existe TODA tesela (vacía si no hay edificios) y fuera
+ * Mapbox no pide ninguna. Los imprime scripts/build-city-buildings.mjs al terminar: hay que copiarlos aquí.
+ */
+export const CITY_BUILDINGS_BOUNDS: Record<string, [number, number, number, number]> = {
+  madrid: [-4.042968, 40.178874, -3.339845, 40.713955],
+  sevilla: [-6.152343, 37.160318, -5.800782, 37.579412],
+}
+export const BUILDINGS_MIN_ZOOM = 10
 export const BUILDINGS_RISE_ZOOMS = 0.6
 export const BUILDINGS_HANDOFF_ZOOM = 15.4
 
