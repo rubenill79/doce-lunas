@@ -12,15 +12,12 @@ import {
   SHEET_PEEK_RATIO,
 } from '@/config'
 import type { LngLat, MonthEntry } from '@/data/months'
-import { distance, metersPerPixel } from './routeMath'
+import { distance } from './routeMath'
 
 // Vuelos de cámara cinemáticos. `flyTo` de Mapbox ya hace el arco (se aleja, avanza y vuelve a
 // acercarse); aquí solo se fijan los destinos, la velocidad y el hueco que tapan los paneles.
 
 const NO_PADDING: PaddingOptions = { top: 0, bottom: 0, left: 0, right: 0 }
-
-/** Metros por grado de latitud (aprox.; en longitud se multiplica por el coseno de la latitud). */
-const METERS_PER_DEGREE = 111_320
 
 /** Tolerancia (m) para dar un vuelo por llegado: si el usuario arrastra el mapa a medias, no se abre nada. */
 const ARRIVAL_TOLERANCE_M = 30
@@ -127,7 +124,6 @@ function overviewCamera(map: MapboxMap, points: LngLat[]): { center: LngLat; zoo
     : null
   const center = asLngLat(camera?.center) ?? MAP_CENTER
   const zoom = camera?.zoom ?? 10
-  ensureBoundsFit(map, center, zoom)
   return { center, zoom }
 }
 
@@ -141,28 +137,6 @@ export function flyToOverview(map: MapboxMap, points: LngLat[]): Promise<FlightR
 export function jumpToOverview(map: MapboxMap, points: LngLat[]): void {
   const { center, zoom } = overviewCamera(map, points)
   map.jumpTo({ center, zoom, pitch: OVERVIEW_PITCH, bearing: MAP_BEARING, padding: NO_PADDING })
-}
-
-/**
- * Amplía los límites de cámara si la pantalla a ese zoom no cabe en ellos. Si no, Mapbox desplaza
- * el centro para que la pantalla no se salga de la caja (medido: 0,27° al sur en la vista general,
- * con los hitos más al norte quedando fuera de encuadre). Los límites se calculan con los hitos más
- * un margen pequeño, y a zoom bajo la pantalla abarca mucho más que ese margen.
- */
-function ensureBoundsFit(map: MapboxMap, center: LngLat, zoom: number): void {
-  const bounds = map.getMaxBounds()
-  if (!bounds) return
-  const container = map.getContainer()
-  const metersPerPx = metersPerPixel(zoom, center[1])
-  // x1.15: con la cámara girada (bearing) la pantalla abarca algo más que su ancho y alto
-  const halfLat = ((container.clientHeight / 2) * metersPerPx * 1.15) / METERS_PER_DEGREE
-  const halfLng = ((container.clientWidth / 2) * metersPerPx * 1.15) / (METERS_PER_DEGREE * Math.cos((center[1] * Math.PI) / 180))
-  const [[west, south], [east, north]] = bounds.toArray() as [LngLat, LngLat]
-  const wanted: [LngLat, LngLat] = [
-    [Math.min(west, center[0] - halfLng), Math.min(south, center[1] - halfLat)],
-    [Math.max(east, center[0] + halfLng), Math.max(north, center[1] + halfLat)],
-  ]
-  if (wanted[0][0] < west || wanted[0][1] < south || wanted[1][0] > east || wanted[1][1] > north) map.setMaxBounds(wanted)
 }
 
 /** `cameraForBounds` devuelve el centro como LngLatLike; se normaliza a [lng, lat]. */

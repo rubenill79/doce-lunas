@@ -46,12 +46,7 @@ function syncStationsVisibility(m: MapboxMap): void {
 
 onMounted(() => {
   if (!token || !container.value) return
-  const m = createMap(
-    container.value,
-    token,
-    places.months.map((month) => month.coords),
-    styleFromUrl(),
-  )
+  const m = createMap(container.value, token, styleFromUrl())
   map = m
   mapRef.value = m
   // Solo en desarrollo: acceso desde la consola y las pruebas automáticas (se elimina del build)

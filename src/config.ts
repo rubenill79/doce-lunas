@@ -11,12 +11,11 @@ export const MAP_PITCH = 65
 export const MAP_BEARING = -20
 
 /**
- * Límites de cámara para que el mapa no se pierda. El desplazamiento se limita a la caja que
- * contiene todos los hitos más este margen (en grados), porque hay uno en Sevilla (~417 km en línea recta desde Algete).
- * El zoom mínimo real lo acaba marcando esa caja: no se puede alejar más de lo que cabe en ella.
+ * El mapa no tiene límites de desplazamiento: se puede ir a cualquier sitio. El zoom mínimo deja ver la península
+ * ibérica entera (~1.100 km de ancho) también en un móvil: con teselas de 512 px, a zoom 4 caben ~1.460 km en 390 px
+ * (a zoom 5 solo ~730 km y se queda fuera Portugal o Cataluña).
  */
-export const MAP_BOUNDS_PADDING_DEG = 0.12
-export const MAP_MIN_ZOOM = 5
+export const MAP_MIN_ZOOM = 4
 /** La foto satélite de Mapbox llega al zoom 22; los modelos pequeños (el banco, la habitación) se ven bien de cerca. */
 export const MAP_MAX_ZOOM = 22
 export const MAP_MAX_PITCH = 80

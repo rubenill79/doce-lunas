@@ -1,4 +1,4 @@
-import type { ExpressionSpecification, GeoJSONSource, LngLatBoundsLike, Map as MapboxMap } from 'mapbox-gl'
+import type { ExpressionSpecification, GeoJSONSource, Map as MapboxMap } from 'mapbox-gl'
 import { JOURNEY_DURATION_S, JOURNEY_PITCH, JOURNEY_ZOOM, MAP_PITCH, MAP_ZOOM, TRAIN_SCREEN_PX } from '@/config'
 import type { LngLat } from '@/data/months'
 import { ensureModel, modelPaint, modelSlot } from './models'
@@ -32,12 +32,6 @@ const PHASE = 0.14
 const HEADING_WINDOW_M = 5000
 /** Constante de tiempo del suavizado del rumbo de la cámara (segundos). */
 const BEARING_TAU_S = 0.8
-
-/** Límite que abarca todo el mundo: equivale a no tener límites (los tipos no admiten `null`). */
-const WORLD_BOUNDS: LngLatBoundsLike = [
-  [-180, -85],
-  [180, 85],
-]
 
 const INTERACTION_HANDLERS = [
   'scrollZoom',
@@ -126,9 +120,6 @@ function removeJourneyLayers(map: MapboxMap): void {
 export function playJourney(map: MapboxMap, route: Route, options: JourneyOptions = {}): JourneyHandle {
   const durationMs = (options.duration ?? JOURNEY_DURATION_S) * 1000
   const unlock = lockInteraction(map)
-  // La caja de límites (calculada con los hitos) apretaría la cámara contra los bordes al ir alejada
-  const savedBounds = map.getMaxBounds()
-  map.setMaxBounds(WORLD_BOUNDS)
   addJourneyLayers(map, route)
 
   const startCenter = map.getCenter().toArray() as LngLat
@@ -184,7 +175,6 @@ export function playJourney(map: MapboxMap, route: Route, options: JourneyOption
     const arrival = route.coords[route.coords.length - 1] as LngLat
     map.jumpTo({ center: arrival, zoom: MAP_ZOOM, pitch: MAP_PITCH, bearing })
     removeJourneyLayers(map)
-    map.setMaxBounds(savedBounds ?? WORLD_BOUNDS)
     unlock()
     options.onProgress?.(1)
     settle(result)
