@@ -7,14 +7,17 @@ import { useCalendarStore } from '@/stores/calendar'
 import { useNavigationStore } from '@/stores/navigation'
 
 // Hoja inferior con el recuerdo del mes. Tiene tres posiciones: cerrada, a media altura (el mapa
-// sigue visible encima, con el modelo del mes) y ampliada. Se arrastra desde la cabecera.
-// Entre la cabecera y el texto va la escena TresJS del modelo (MonthScene).
+// sigue visible encima, con el modelo del mes) y ampliada. Se arrastra desde la cabecera o se
+// alterna con el botón de ampliar. Entre la cabecera y el texto va la escena TresJS del modelo (MonthScene).
+// En pantallas anchas (≥ 880 px) se convierte en dos columnas: el modelo grande a la izquierda y el texto a la derecha.
+// Las medidas que cambian con el ancho (alto de la hoja, hueco que asoma, alto del modelo) son variables CSS:
+// la lógica de los gestos es la misma en ambos casos.
 
 type SheetState = 'closed' | 'peek' | 'full'
 
-/** Alto de la hoja, en % del alto de pantalla. A media altura asoma SHEET_PEEK_RATIO (el mismo hueco que reserva la cámara). */
+/** Alto de la hoja ampliada, en % del alto de pantalla. A media altura asoma SHEET_PEEK_RATIO (el mismo hueco que reserva la cámara). */
 const SHEET_HEIGHT_VH = 88
-const peekOffset = `${SHEET_HEIGHT_VH - SHEET_PEEK_RATIO * 100}dvh`
+const sheetVars = { '--full-h': `${SHEET_HEIGHT_VH}dvh`, '--peek-h': `${SHEET_PEEK_RATIO * 100}dvh` }
 /** Recorrido mínimo (px) para que un arrastre cuente como gesto y no como un toque. */
 const DRAG_THRESHOLD = 70
 const TAP_THRESHOLD = 6
@@ -65,11 +68,12 @@ watch(state, (current) => {
   else unmountTimer = window.setTimeout(() => (sceneMounted.value = false), 500)
 })
 
+// `--peek-offset` es lo que baja la hoja a media altura (en pantalla ancha vale 0: allí cambia el alto, no la posición)
 const transform = computed(() => {
   const dy = dragY.value
   if (state.value === 'closed') return 'translateY(105%)'
   // max(0px, …): no se puede arrastrar más arriba de la posición ampliada
-  if (state.value === 'peek') return `translateY(max(0px, calc(${peekOffset} + ${dy}px)))`
+  if (state.value === 'peek') return `translateY(max(0px, calc(var(--peek-offset) + ${dy}px)))`
   return `translateY(max(0px, ${dy}px))`
 })
 
@@ -85,6 +89,10 @@ function onPointerMove(event: PointerEvent): void {
   if (dragging.value) dragY.value = event.clientY - startY
 }
 
+function toggleSize(): void {
+  state.value = state.value === 'peek' ? 'full' : 'peek'
+}
+
 function onPointerUp(): void {
   if (!dragging.value) return
   dragging.value = false
@@ -92,7 +100,7 @@ function onPointerUp(): void {
   dragY.value = 0
   if (Math.abs(dy) < TAP_THRESHOLD) {
     // Un toque en la cabecera alterna entre media altura y ampliada
-    state.value = state.value === 'peek' ? 'full' : 'peek'
+    toggleSize()
   } else if (dy > DRAG_THRESHOLD) {
     if (state.value === 'full') state.value = 'peek'
     else navigation.closeMonth()
@@ -120,7 +128,7 @@ onUnmounted(() => {
   <aside
     class="sheet"
     :class="{ closed: state === 'closed', dragging }"
-    :style="{ height: `${SHEET_HEIGHT_VH}dvh`, transform }"
+    :style="{ ...sheetVars, transform }"
     role="dialog"
     :aria-label="shown?.title"
     :aria-hidden="state === 'closed'"
@@ -139,7 +147,19 @@ onUnmounted(() => {
         <small>Recuerdo {{ shown.id }} · {{ formatDay(shown.date) }}</small>
         <h2>{{ shown.title }}</h2>
       </template>
-      <button type="button" class="close" aria-label="Cerrar" @pointerdown.stop @click="navigation.closeMonth()">×</button>
+      <button
+        type="button"
+        class="round expand"
+        :aria-label="state === 'full' ? 'Reducir' : 'Ampliar'"
+        :aria-expanded="state === 'full'"
+        @pointerdown.stop
+        @click="toggleSize"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 15l6-6 6 6" />
+        </svg>
+      </button>
+      <button type="button" class="round close" aria-label="Cerrar" @pointerdown.stop @click="navigation.closeMonth()">×</button>
     </header>
 
     <MonthScene v-if="sceneMounted && shown" :key="shown.id" :model-url="shown.model.url" />
@@ -155,6 +175,11 @@ onUnmounted(() => {
 
 <style scoped>
 .sheet {
+  /* A media altura la hoja baja `--peek-offset` (se ve el hueco `--peek-h`); en pantalla ancha ese desplazamiento es 0 y cambia el alto */
+  --sheet-h: var(--full-h);
+  --peek-offset: calc(var(--full-h) - var(--peek-h));
+  /* Alto del modelo en móvil: a media altura deja sitio a una línea de texto; ampliada, el modelo crece */
+  --scene-h: clamp(200px, 31dvh, 340px);
   position: absolute;
   right: 0;
   bottom: 0;
@@ -162,13 +187,23 @@ onUnmounted(() => {
   z-index: 3;
   display: flex;
   flex-direction: column;
+  height: var(--sheet-h);
   border-radius: 22px 22px 0 0;
-  /* Sólida: con algo de transparencia se leían las etiquetas del mapa a través del panel */
-  background: #0b1020;
-  box-shadow: 0 -8px 36px rgb(0 0 0 / 0.5);
+  /* Sólida: con algo de transparencia se leían las etiquetas del mapa a través del panel. El resplandor cálido de arriba es un degradado sobre el fondo opaco */
+  background:
+    radial-gradient(120% 55% at 50% 0%, rgb(255 211 107 / 0.09), transparent 70%),
+    #0b1020;
+  box-shadow:
+    0 -8px 36px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
   transition:
     transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
     visibility 0s;
+}
+
+.sheet[data-state='full'] {
+  --scene-h: clamp(260px, 42dvh, 540px);
 }
 
 /* Cerrada: fuera de pantalla y fuera del orden de tabulación, tras acabar la animación */
@@ -176,6 +211,7 @@ onUnmounted(() => {
   visibility: hidden;
   transition:
     transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
     visibility 0s 0.45s;
 }
 
@@ -187,7 +223,7 @@ onUnmounted(() => {
 .grab {
   position: relative;
   flex: none;
-  padding: 0.9rem 3.4rem 0.8rem 1.2rem;
+  padding: 0.9rem 1.2rem 0.7rem;
   touch-action: none; /* el arrastre es de la hoja, no del navegador */
   cursor: grab;
   user-select: none;
@@ -202,32 +238,61 @@ onUnmounted(() => {
   background: rgb(244 241 234 / 0.35);
 }
 
+/* La fecha, en una pastilla dorada */
 small {
-  opacity: 0.65;
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgb(255 211 107 / 0.14);
+  color: #ffd36b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 h2 {
-  margin: 0.15rem 0 0;
-  font-size: 1.3rem;
+  margin: 0.5rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
-.close {
+.round {
   position: absolute;
   top: 0.9rem;
-  right: 0.9rem;
+  display: grid;
+  place-items: center;
   width: 2.2rem;
   height: 2.2rem;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: rgb(255 255 255 / 0.1);
   color: inherit;
   font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.close {
+  right: 0.9rem;
   font-size: 1.4rem;
   line-height: 1;
-  cursor: pointer;
+}
+
+.expand {
+  right: 3.6rem;
+}
+
+.expand svg {
+  transition: transform 0.3s ease;
+}
+
+/* Ampliada, la flecha apunta hacia abajo: reduce la hoja */
+.sheet[data-state='full'] .expand svg {
+  transform: rotate(180deg);
 }
 
 .body {
@@ -235,7 +300,12 @@ h2 {
   min-height: 0;
   padding: 0 1.2rem max(1.4rem, env(safe-area-inset-bottom));
   overflow: hidden;
-  line-height: 1.6;
+  line-height: 1.65;
+}
+
+/* A media altura solo asoma el principio del texto: se difumina para que se note que hay más al ampliar */
+.sheet[data-state='peek'] .body {
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
 }
 
 /* Solo ampliada se desplaza el contenido: así el scroll no compite con el gesto de bajar la hoja */
@@ -245,7 +315,15 @@ h2 {
 }
 
 .body p {
-  margin: 0 0 0.9rem;
+  max-width: 40rem;
+  margin: 0 0 1rem;
+  color: rgb(244 241 234 / 0.82);
+}
+
+/* El primer párrafo es la entrada: algo más grande y más claro */
+.body p:first-child {
+  font-size: 1.06rem;
+  color: #fff;
 }
 
 .photos {
@@ -256,5 +334,58 @@ h2 {
 .photos img {
   width: 100%;
   border-radius: 12px;
+}
+
+/* Pantalla ancha: dos columnas, el modelo grande a la izquierda y el recuerdo a la derecha. A media altura la hoja
+   mide el hueco que asoma (no se desplaza), así que nada del contenido queda por debajo del borde de la pantalla. */
+@media (min-width: 880px) {
+  .sheet {
+    --scene-h: auto;
+    --peek-offset: 0px;
+    right: 0;
+    left: 0;
+    width: min(74rem, calc(100% - 2rem));
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .sheet:not([data-state='full']) {
+    --sheet-h: var(--peek-h);
+  }
+
+  .grab {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 1.7rem 6rem 0.6rem 1.4rem;
+    cursor: default;
+  }
+
+  .handle {
+    display: none;
+  }
+
+  h2 {
+    font-size: clamp(1.6rem, 2.3vw, 2.2rem);
+  }
+
+  .round {
+    top: 1.5rem;
+  }
+
+  .body {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0.4rem 1.6rem 1.6rem 1.4rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(244 241 234 / 0.25) transparent;
+  }
+
+  .sheet[data-state='peek'] .body {
+    mask-image: none;
+  }
 }
 </style>

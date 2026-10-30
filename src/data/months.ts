@@ -42,6 +42,21 @@ function nearCenter(eastM: number, northM: number): LngLat {
   return [lng + dLng, lat + dLat]
 }
 
+/**
+ * PLACEHOLDER: texto de ejemplo con la forma de un recuerdo real (varios párrafos, uno largo, algún aparte), para ver
+ * cómo se lee la hoja y cómo se desplaza al ampliarla. Los párrafos se separan con una línea en blanco; el primero
+ * se muestra más grande, como entrada. Se sustituye por el de cada recuerdo.
+ */
+function exampleText(id: number): string {
+  return [
+    `Aquí irá la historia del recuerdo ${id}: qué día era, dónde estabais y por qué se quedó grabado. Empieza por lo pequeño, por lo que solo vosotros notasteis: el olor del sitio, la canción que sonaba de fondo, la luz de esa hora en concreto.`,
+    'Los mejores recuerdos casi nunca son los planeados. Son un banco al sol, una conversación que se alargó una hora más de la cuenta, un «nos quedamos un rato más» que acabó siendo toda la tarde. Escríbelo como lo contarías en voz baja, mirando a la otra persona, sin prisa y sin buscar la frase perfecta.',
+    'Si hubo algo que os hizo reír, ponlo tal cual lo dijisteis. Si hubo un silencio bonito, también cuenta. Las fotos irán debajo del texto, y el modelo de arriba es el sitio exacto donde pasó todo, colocado en el mapa en el mismo lugar donde ocurrió.',
+    'Y al final, una línea para cerrar: lo que sentías entonces y lo que sientes ahora, un año después de empezar.',
+    '(Texto de ejemplo: se cambia en src/data/months.ts.)',
+  ].join('\n\n')
+}
+
 /** Atajo para los datos de ejemplo: usan el .glb placeholder salvo que `model.url` diga otro. */
 function placeholder(
   id: number,
@@ -54,7 +69,7 @@ function placeholder(
     title: `Recuerdo ${id}${label} (placeholder)`,
     date: unlockDate(id),
     coords,
-    text: 'Texto de ejemplo.',
+    text: exampleText(id),
     photos: [],
     model: { url: 'models/placeholder.glb', scale: 60, ...model },
   }
