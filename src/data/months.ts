@@ -26,8 +26,12 @@ export interface MonthEntry {
   text: string
   photos: string[]
   model: ModelSpec
-  /** Cámara al abrir el recuerdo; lo que falte se calcula (zoom por la escala del modelo) o es el valor estándar */
-  camera?: { zoom?: number; pitch?: number; bearing?: number }
+  /**
+   * Cámara al abrir el recuerdo; lo que falte se calcula (zoom por la escala del modelo) o es el valor estándar.
+   * `facing` pone la cámara de cara al frente del modelo (según su giro, aunque se cambie en el editor), con esos grados
+   * de desvío para verlo en tres cuartos; `bearing` fija el rumbo a mano y manda sobre `facing`.
+   */
+  camera?: { zoom?: number; pitch?: number; bearing?: number; facing?: number }
 }
 
 /** Desplaza el centro del mapa en metros aprox. (solo para los datos de ejemplo). */
@@ -60,14 +64,18 @@ function placeholder(
 // uno va en Sevilla (~417 km de Algete) y el resto por la zona de Madrid.
 // Los primeros están cerca del centro para poder probarlos sin salir de la vista inicial.
 export const MONTHS: MonthEntry[] = [
-  // Recuerdos 1, 2 y 9: un banco (scripts/build-bench-glb.mjs). Mide ~1,1 de largo, así que a escala 5
-  // (la de places.json) son unos 6 m. Va pegado al suelo: sin elevación.
-  // Con la posición de places.json, a la inclinación habitual (62°) un edificio de delante tapa el banco
+  // Recuerdos 1, 2 y 9: un banco con la pareja sentada (scripts/build-bench-glb.mjs). Mide ~1,1 de largo, así que a escala 5
+  // (la de places.json) son unos 6 m. Va pegado al suelo: sin elevación. La cámara los mira de frente (`facing`): con el
+  // rumbo estándar, según como esté girado cada banco, se ven de espaldas y el respaldo tapa a la pareja.
+  // Con la posición de places.json, a la inclinación habitual (62°) un edificio de delante tapa el banco del 1
   {
     ...placeholder(1, nearCenter(0, 0), { url: 'models/bench.glb', scale: 5 }),
-    camera: { pitch: 45 },
+    camera: { pitch: 45, facing: 30 },
   },
-  placeholder(2, nearCenter(250, 120), { url: 'models/bench.glb', scale: 5 }),
+  {
+    ...placeholder(2, nearCenter(250, 120), { url: 'models/bench.glb', scale: 5 }),
+    camera: { facing: 30 },
+  },
   // Recuerdo 3, la casa: una habitación abierta pegada a la fachada sur del bloque (scripts/build-room-glb.mjs).
   // Está dibujada a 1/5, así que a escala 5 mide lo real (4 × 3,4 × 2,7 m). Su origen es el centro de la pared del
   // fondo: las coordenadas son las de la fachada, la elevación es la altura del suelo y el giro 0 la abre al sur.
@@ -81,7 +89,10 @@ export const MONTHS: MonthEntry[] = [
   placeholder(6, nearCenter(4000, 2500), { scale: 150 }),
   placeholder(7, nearCenter(-12000, 8000), { url: 'models/busstop.glb', scale: 5 }),
   placeholder(8, nearCenter(-6500, -3000), { scale: 150 }),
-  placeholder(9, nearCenter(9000, -6000), { url: 'models/bench.glb', scale: 5 }),
+  {
+    ...placeholder(9, nearCenter(9000, -6000), { url: 'models/bench.glb', scale: 5 }),
+    camera: { facing: 30 },
+  },
   // El de Sevilla es el 10 (activa el viaje en tren, ver journeys.ts)
   placeholder(10, [-5.9926, 37.3861], { scale: 150 }, ' · Sevilla'),
   placeholder(11, nearCenter(15000, 3000), { scale: 150 }),

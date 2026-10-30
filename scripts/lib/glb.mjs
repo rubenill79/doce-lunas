@@ -39,6 +39,22 @@ export class Mesh {
   box(x0, x1, y0, y1, z0, z1) {
     this.extrude(x0, x1, [[y0, z0], [y1, z0], [y1, z1], [y0, z1]])
   }
+
+  /**
+   * Caja que se gira alrededor del eje Z (se inclina hacia un lado, vista de frente). `turns` son pares
+   * [[x, y], grados] que se aplican en orden: así una cabeza gira sobre el cuello y luego con todo el tronco.
+   * Un giro positivo lleva la parte de arriba hacia -X.
+   */
+  tiltedBox(x0, x1, y0, y1, z0, z1, turns = []) {
+    const turn = ([x, y, z], [[px, py], deg]) => {
+      const a = (deg * Math.PI) / 180
+      const dx = x - px
+      const dy = y - py
+      return [px + dx * Math.cos(a) - dy * Math.sin(a), py + dx * Math.sin(a) + dy * Math.cos(a), z]
+    }
+    const corners = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]
+    this.solid(corners.map((corner) => turns.reduce(turn, corner)), [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
+  }
 }
 
 export const mat = (name, color, rough, emissive) => ({

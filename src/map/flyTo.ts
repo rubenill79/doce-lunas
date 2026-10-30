@@ -93,13 +93,21 @@ function focusZoomFor(scale: number): number {
   return MONTH_FOCUS_ZOOM - Math.log2(scale / MONTH_FOCUS_REF_SCALE)
 }
 
+/** Rumbo de la cámara en un recuerdo: el fijado a mano, o de cara al frente del modelo (`facing`), o el estándar. */
+function bearingFor({ camera, model }: Pick<MonthEntry, 'camera' | 'model'>): number {
+  if (camera?.bearing !== undefined) return camera.bearing
+  // El frente de un modelo mira a +Z; con el giro 0 apunta al sur, así que para verlo de frente la cámara mira al rumbo del giro
+  if (camera?.facing !== undefined) return (model.rotation?.[2] ?? 0) + camera.facing
+  return MAP_BEARING
+}
+
 /** Vuela al mes con el modelo centrado en la parte del mapa que deja libre la hoja inferior. */
 export function flyToMonth(map: MapboxMap, month: Pick<MonthEntry, 'coords' | 'camera' | 'model'>): Promise<FlightResult> {
   return fly(map, {
     center: month.coords,
     zoom: month.camera?.zoom ?? focusZoomFor(month.model.scale),
     pitch: month.camera?.pitch ?? MONTH_FOCUS_PITCH,
-    bearing: month.camera?.bearing ?? MAP_BEARING,
+    bearing: bearingFor(month),
     padding: sheetPadding(map),
   })
 }
