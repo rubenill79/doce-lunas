@@ -7,9 +7,11 @@ import { createHalos } from '@/map/halos'
 import type { HaloItem, Halos } from '@/map/halos'
 import { createMap, styleFromUrl } from '@/map/setupMap'
 import { enableTerrain } from '@/map/terrain'
-import { addPlacedModels, bindModelClicks, layerIdOf, updatePlacedModels } from '@/map/models'
+import { addPlacedModels, bindModelClicks, updatePlacedModels } from '@/map/models'
 import type { ModelGroup, PlacedModel } from '@/map/models'
 import { mapRef } from '@/map/mapInstance'
+import { bindStationClicks } from '@/map/stationClicks'
+import type { ClickableStation } from '@/map/stationClicks'
 import { useCalendarStore } from '@/stores/calendar'
 import { useJourneyStore } from '@/stores/journey'
 import { usePlacesStore } from '@/stores/places'
@@ -26,23 +28,19 @@ let halos: Halos | null = null
 let modelsReady = false
 
 const MONTHS_GROUP: ModelGroup = { sourceId: 'months', layerPrefix: 'month-' }
-const STATIONS_GROUP: ModelGroup = { sourceId: 'stations', layerPrefix: 'station-' }
 
 const monthItems = (): PlacedModel[] =>
   places.months.map((m) => ({ key: String(m.id), coords: m.coords, model: m.model }))
-const stationItems = (): PlacedModel[] =>
-  places.stations.map((s) => ({ key: s.id, coords: s.coords, model: s.model }))
 
 const haloItems = (): HaloItem[] =>
   places.months.map((m) => ({ id: m.id, coords: m.coords, unlocked: calendar.isUnlocked(m.id) }))
 
-/** Una estación se ve cuando su viaje está desbloqueado (o al editar, para poder colocarla). */
-function syncStationsVisibility(m: MapboxMap): void {
-  for (const s of places.stations) {
-    const visible = places.editing || journey.visibleStationIds.has(s.id)
-    m.setLayoutProperty(layerIdOf(STATIONS_GROUP, s.id), 'visibility', visible ? 'visible' : 'none')
-  }
-}
+/**
+ * Estaciones que se pueden tocar: las de viajes ya desbloqueados. Sin modelo propio, su edificio es el del
+ * mapa (ver map/stationClicks.ts). Con el editor abierto un toque sirve para colocar, no para abrirlas.
+ */
+const clickableStations = (): ClickableStation[] =>
+  places.editing ? [] : places.stations.filter((s) => journey.visibleStationIds.has(s.id))
 
 onMounted(() => {
   if (!token || !container.value) return
@@ -66,8 +64,6 @@ onMounted(() => {
   m.on('style.load', () => {
     enableTerrain(m)
     const monthLayers = addPlacedModels(m, MONTHS_GROUP, monthItems())
-    const stationLayers = addPlacedModels(m, STATIONS_GROUP, stationItems())
-    syncStationsVisibility(m)
     modelsReady = true
 
     bindModelClicks(m, [
@@ -78,13 +74,9 @@ onMounted(() => {
           if (!places.editing) emit('select', Number(key))
         },
       },
-      {
-        layerIds: stationLayers,
-        onSelect: (key) => {
-          if (!places.editing) emit('selectStation', key)
-        },
-      },
     ])
+    // Después de los modelos: ambos tocan el cursor y el de las estaciones solo lo enciende
+    bindStationClicks(m, clickableStations, (id) => emit('selectStation', id))
   })
 })
 
@@ -93,18 +85,10 @@ watch(
   () => places.months,
   () => map && modelsReady && updatePlacedModels(map, MONTHS_GROUP, monthItems()),
 )
-watch(
-  () => places.stations,
-  () => map && modelsReady && updatePlacedModels(map, STATIONS_GROUP, stationItems()),
-)
 watch([() => places.months, () => calendar.unlockedIds], () => halos?.update(haloItems()))
 watch(
   () => calendar.activeId,
   (id) => halos?.setActive(id),
-)
-watch(
-  [() => places.editing, () => journey.visibleStationIds],
-  () => map && modelsReady && syncStationsVisibility(map),
 )
 
 // map.remove() libera el contexto WebGL y todos los listeners del mapa

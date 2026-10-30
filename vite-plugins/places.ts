@@ -36,6 +36,9 @@ function parsePlace(raw: unknown, where: string): Json | string {
     } else if (key === 'scale') {
       if (!num(value, 0.01, 5000)) return `${where}.scale: fuera de rango`
       out.scale = round(value, 2)
+    } else if (key === 'radius') {
+      if (!num(value, 10, 2000)) return `${where}.radius: fuera de rango`
+      out.radius = round(value, 0)
     } else if (key === 'elevation') {
       if (!num(value, -200, 2000)) return `${where}.elevation: fuera de rango`
       out.elevation = round(value, 1)

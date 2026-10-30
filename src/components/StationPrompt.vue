@@ -15,7 +15,7 @@ const label = (option: JourneyOption): string =>
     <button type="button" class="skip" @click="journey.skip()">Saltar viaje</button>
   </section>
 
-  <!-- Al pulsar el objeto de una estación -->
+  <!-- Al tocar el edificio de una estación -->
   <section v-else-if="journey.activeStation" class="card" data-testid="station-prompt">
     <header>
       <div>

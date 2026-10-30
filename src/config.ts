@@ -69,6 +69,15 @@ export const MONTH_FOCUS_REF_SCALE = 60
 export const MONTH_FOCUS_PITCH = 62
 export const SHEET_PEEK_RATIO = 0.46
 
+/**
+ * Estaciones: no llevan modelo, se toca el edificio de verdad (ver map/stationClicks.ts). Radio por defecto, en metros,
+ * de la zona que cuenta como tocarla (se ajusta por estación con el editor); zoom mínimo para poder tocarla; y radio
+ * mínimo en pantalla (px CSS) para que un dedo acierte aunque la zona sea pequeña a ese zoom.
+ */
+export const STATION_CLICK_RADIUS_M = 180
+export const STATION_CLICK_MIN_ZOOM = 14
+export const STATION_TOUCH_RADIUS_PX = 22
+
 /** Un hito a más de estos km del centro se considera «lejos»: se llega por la estación y el tren, y queda fuera de la vista general. */
 export const FAR_KM = 100
 

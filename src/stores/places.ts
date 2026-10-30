@@ -4,7 +4,7 @@ import { EDITOR_PARAM } from '@/config'
 import { MONTHS } from '@/data/months'
 import type { LngLat } from '@/data/months'
 import { STATIONS } from '@/data/journeys'
-import { INITIAL_PLACES, applyPlace } from '@/data/places'
+import { INITIAL_PLACES, applyPlace, applyStation } from '@/data/places'
 import type { PlaceKind, PlaceOverride, PlacesFile } from '@/data/places'
 
 /** Endpoint del plugin de Vite (solo existe con `npm run dev`). */
@@ -21,7 +21,7 @@ export const usePlacesStore = defineStore('places', () => {
   const editing = ref(import.meta.env.DEV && new URLSearchParams(window.location.search).has(EDITOR_PARAM))
 
   const months = computed(() => MONTHS.map((m) => applyPlace(m, overrides.months[m.id])))
-  const stations = computed(() => STATIONS.map((s) => applyPlace(s, overrides.stations[s.id])))
+  const stations = computed(() => STATIONS.map((s) => applyStation(s, overrides.stations[s.id])))
   /** Coordenadas de todos los hitos y estaciones (lo que encuadra la vista general). */
   const allPoints = computed<LngLat[]>(() => [...months.value.map((m) => m.coords), ...stations.value.map((s) => s.coords)])
 

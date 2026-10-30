@@ -4,7 +4,7 @@ import { mapRef } from '@/map/mapInstance'
 import { createPlaceEditor } from '@/map/editor'
 import type { PlaceEditor } from '@/map/editor'
 import { usePlacesStore } from '@/stores/places'
-import type { PlaceKind } from '@/data/places'
+import type { PlaceKind, PlaceOverride } from '@/data/places'
 import type { LngLat, ModelSpec } from '@/data/months'
 
 // Editor de posiciones (solo desarrollo, se abre con ?editar). Elige un elemento, toca el mapa o
@@ -16,7 +16,10 @@ interface Item {
   id: string
   label: string
   coords: LngLat
-  model: ModelSpec
+  /** Los recuerdos llevan modelo; las estaciones no (su edificio es el del mapa) */
+  model?: ModelSpec
+  /** Solo estaciones: zona tocable en metros */
+  radius?: number
 }
 
 const places = usePlacesStore()
@@ -38,17 +41,17 @@ const items = computed<Item[]>(() => [
     id: s.id,
     label: s.name,
     coords: s.coords,
-    model: s.model,
+    radius: s.radius,
   })),
 ])
 const months = computed(() => items.value.filter((i) => i.kind === 'months'))
 const stations = computed(() => items.value.filter((i) => i.kind === 'stations'))
 const selected = computed(() => items.value.find((i) => i.ref === selectedRef.value) ?? null)
 
-const rotationZ = computed(() => selected.value?.model.rotation?.[2] ?? 0)
-const elevation = computed(() => selected.value?.model.elevation ?? 0)
+const rotationZ = computed(() => selected.value?.model?.rotation?.[2] ?? 0)
+const elevation = computed(() => selected.value?.model?.elevation ?? 0)
 
-function patch(p: { scale?: number; rotationZ?: number; elevation?: number }): void {
+function patch(p: PlaceOverride): void {
   const item = selected.value
   if (item) places.set(item.kind, item.id, p)
 }
@@ -69,7 +72,7 @@ watch(
           if (item) places.set(item.kind, item.id, { coords })
         })
       : null
-    editor?.setTarget(selected.value?.coords ?? null)
+    editor?.setTarget(selected.value?.coords ?? null, selected.value?.radius ?? null)
   },
   { immediate: true },
 )
@@ -77,10 +80,15 @@ watch(
 // Al elegir otro elemento: marcador en su sitio y la cámara hacia él
 watch(selectedRef, () => {
   const item = selected.value
-  editor?.setTarget(item?.coords ?? null)
+  editor?.setTarget(item?.coords ?? null, item?.radius ?? null)
   const map = mapRef.value
   if (item && map) map.flyTo({ center: item.coords, zoom: Math.max(map.getZoom(), 15), duration: 1800 })
 })
+
+watch(
+  () => selected.value?.radius,
+  (radius) => editor?.setRadius(radius ?? null),
+)
 
 onUnmounted(() => {
   editor?.destroy()
@@ -125,18 +133,27 @@ const statusText = computed(() => {
         <p class="hint">Toca el mapa o arrastra el marcador para colocarlo.</p>
         <p class="coords" data-testid="editor-coords">{{ selected.coords[0].toFixed(5) }}, {{ selected.coords[1].toFixed(5) }}</p>
 
-        <label>
-          Tamaño ×{{ selected.model.scale }}
-          <input type="range" min="5" max="600" step="1" :value="selected.model.scale" @input="patch({ scale: toNumber($event) })" />
-        </label>
-        <label>
-          Giro {{ rotationZ }}°
-          <input type="range" min="0" max="360" step="1" :value="rotationZ" @input="patch({ rotationZ: toNumber($event) })" />
-        </label>
-        <label>
-          Altura {{ elevation }} m
-          <input type="range" min="0" max="200" step="1" :value="elevation" @input="patch({ elevation: toNumber($event) })" />
-        </label>
+        <template v-if="selected.model">
+          <label>
+            Tamaño ×{{ selected.model.scale }}
+            <input type="range" min="5" max="600" step="1" :value="selected.model.scale" @input="patch({ scale: toNumber($event) })" />
+          </label>
+          <label>
+            Giro {{ rotationZ }}°
+            <input type="range" min="0" max="360" step="1" :value="rotationZ" @input="patch({ rotationZ: toNumber($event) })" />
+          </label>
+          <label>
+            Altura {{ elevation }} m
+            <input type="range" min="0" max="200" step="1" :value="elevation" @input="patch({ elevation: toNumber($event) })" />
+          </label>
+        </template>
+        <template v-else-if="selected.radius !== undefined">
+          <p class="hint">Sin modelo: se toca el edificio de la estación. El círculo rosa es la zona que abre el aviso del viaje.</p>
+          <label>
+            Radio del toque {{ selected.radius }} m
+            <input type="range" min="20" max="500" step="5" :value="selected.radius" data-testid="editor-radius" @input="patch({ radius: toNumber($event) })" />
+          </label>
+        </template>
       </template>
       <p v-else class="hint">Primero elige un recuerdo o una estación.</p>
 

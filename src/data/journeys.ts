@@ -1,13 +1,16 @@
-import type { LngLat, ModelSpec } from './months'
+import { STATION_CLICK_RADIUS_M } from '@/config'
+import type { LngLat } from './months'
 import madridSevilla from './routes/madrid-sevilla.json'
 
-/** Una estación: al pulsar su objeto en el mapa aparece la opción de viajar. */
+/** Una estación: al tocar su edificio en el mapa (sin modelo propio) aparece la opción de viajar. */
 export interface StationEntry {
   /** Identificador estable (también es la clave en places.json) */
   id: string
   name: string
+  /** Punto sobre el edificio de la estación */
   coords: LngLat
-  model: ModelSpec
+  /** Metros alrededor de `coords` que cuentan como tocar la estación */
+  radius: number
 }
 
 // PLACEHOLDER: coordenadas aproximadas; se ajustan con el editor del mapa (?editar).
@@ -16,13 +19,13 @@ export const STATIONS: StationEntry[] = [
     id: 'madrid-atocha',
     name: 'Madrid-Puerta de Atocha',
     coords: [-3.6892, 40.4065],
-    model: { url: 'models/station.glb', scale: 120 },
+    radius: STATION_CLICK_RADIUS_M,
   },
   {
     id: 'sevilla-santa-justa',
     name: 'Sevilla-Santa Justa',
     coords: [-5.9753, 37.3922],
-    model: { url: 'models/station.glb', scale: 120 },
+    radius: STATION_CLICK_RADIUS_M,
   },
 ]
 

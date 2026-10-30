@@ -12,6 +12,8 @@ export interface PlaceOverride {
   scale?: number
   /** Metros sobre el terreno */
   elevation?: number
+  /** Solo estaciones: metros alrededor de `coords` que cuentan como tocar su edificio */
+  radius?: number
 }
 
 export interface PlacesFile {
@@ -32,6 +34,12 @@ export const INITIAL_PLACES = placesJson as unknown as PlacesFile
 export interface Placed {
   coords: LngLat
   model: ModelSpec
+}
+
+/** Una estación solo se coloca con su punto y el radio que se puede tocar: no lleva modelo (el edificio es el del mapa). */
+export function applyStation<T extends { coords: LngLat; radius: number }>(entry: T, place: PlaceOverride | undefined): T {
+  if (!place) return entry
+  return { ...entry, coords: place.coords ?? entry.coords, radius: place.radius ?? entry.radius }
 }
 
 /** Devuelve `entry` con los ajustes de `place` aplicados (sin modificar el original). */
