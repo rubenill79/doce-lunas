@@ -65,6 +65,8 @@ const sweaters = { izquierda: new Mesh(), derecha: new Mesh() }
 
 const SEAT = SEAT_Y[1] // cara superior del asiento
 const KNEE = SEAT + 0.075 // parte alta de los muslos
+const SEAT_FRONT = 0.24 // borde delantero del último listón del asiento: las piernas tienen que colgar por delante
+const KNEE_Z = SEAT_FRONT + 0.075 // z de la rodilla
 
 /** Dibuja una persona sentada con el centro del cuerpo en x = cx. */
 function sit(who, { cx, torso, head, lean, tilt, longHair, eyesClosed, armsAround }) {
@@ -78,11 +80,11 @@ function sit(who, { cx, torso, head, lean, tilt, longHair, eyesClosed, armsAroun
   const headTop = shoulderY + 0.03 + head
   const half = head / 2
 
-  // Piernas: muslos sobre el asiento, pantorrillas colgando delante y zapatillas
+  // Piernas: muslos sobre el asiento hasta pasar su borde delantero (z = 0,24), pantorrillas colgando por delante de él y zapatillas
   for (const [x0, x1] of [[cx - 0.095, cx - 0.005], [cx + 0.005, cx + 0.095]]) {
-    pants.box(x0, x1, SEAT, KNEE, 0, 0.205)
-    pants.box(x0, x1, 0.04, KNEE, 0.145, 0.205)
-    shoes.box(x0 - 0.005, x1 + 0.005, 0, 0.04, 0.13, 0.3)
+    pants.box(x0, x1, SEAT, KNEE, -0.03, KNEE_Z)
+    pants.box(x0, x1, 0.04, KNEE, SEAT_FRONT + 0.015, KNEE_Z)
+    shoes.box(x0 - 0.005, x1 + 0.005, 0, 0.04, SEAT_FRONT, KNEE_Z + 0.105)
   }
 
   // Tronco con el jersey, y brazos: el de fuera cuelga y la mano descansa en el regazo
@@ -119,7 +121,7 @@ sit('izquierda', him)
 sit('derecha', her)
 // El brazo de la persona de la izquierda pasa por detrás de ella (entre su espalda y el respaldo) y la mano le cae sobre el hombro de fuera
 const hugY = SEAT + 0.005 + him.torso - 0.1
-sweaters.izquierda.box(him.cx + 0.03, her.cx + 0.1, hugY, hugY + 0.055, -0.155, -0.105)
+sweaters.izquierda.box(him.cx + 0.03, her.cx + 0.1, hugY, hugY + 0.055, -0.148, -0.105)
 skin.box(her.cx + 0.1, her.cx + 0.165, hugY, hugY + 0.055, -0.14, -0.045)
 
 const meshes = [
