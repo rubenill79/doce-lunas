@@ -60,7 +60,7 @@ function placeholder(
 // uno va en Sevilla (~417 km de Algete) y el resto por la zona de Madrid.
 // Los primeros están cerca del centro para poder probarlos sin salir de la vista inicial.
 export const MONTHS: MonthEntry[] = [
-  // Recuerdos 1 y 2: un banco (scripts/build-bench-glb.mjs). Mide ~1,1 de largo, así que a escala 5
+  // Recuerdos 1, 2 y 9: un banco (scripts/build-bench-glb.mjs). Mide ~1,1 de largo, así que a escala 5
   // (la de places.json) son unos 6 m. Va pegado al suelo: sin elevación.
   // Con la posición de places.json, a la inclinación habitual (62°) un edificio de delante tapa el banco
   {
@@ -72,15 +72,18 @@ export const MONTHS: MonthEntry[] = [
   // Está dibujada a 1/5, así que a escala 5 mide lo real (4 × 3,4 × 2,7 m). Su origen es el centro de la pared del
   // fondo: las coordenadas son las de la fachada, la elevación es la altura del suelo y el giro 0 la abre al sur.
   placeholder(3, nearCenter(-300, -180), { url: 'models/room.glb', scale: 5 }),
-  placeholder(4, nearCenter(600, -350), { rotation: [0, 0, 120] }),
+  // Recuerdos 4, 7 y 12: una parada de autobús (scripts/build-busstop-glb.mjs). Marquesina con banco y poste, dibujada a 1/5:
+  // a escala 5 mide lo real (5,2 m de ancho con el poste, 2,3 de fondo y 3,1 de alto). Su origen es el centro de la marquesina, en el
+  // suelo; el frente abierto mira al sur con giro 0 y el poste queda a la derecha viéndola de frente.
+  placeholder(4, nearCenter(600, -350), { url: 'models/busstop.glb', scale: 5 }),
   placeholder(5, nearCenter(-700, 400), { scale: 80 }),
   // A partir de aquí, fuera de la vista inicial: zona de Madrid (varios km)
   placeholder(6, nearCenter(4000, 2500), { scale: 150 }),
-  placeholder(7, nearCenter(-12000, 8000), { scale: 150 }),
+  placeholder(7, nearCenter(-12000, 8000), { url: 'models/busstop.glb', scale: 5 }),
   placeholder(8, nearCenter(-6500, -3000), { scale: 150 }),
-  placeholder(9, nearCenter(9000, -6000), { scale: 150 }),
+  placeholder(9, nearCenter(9000, -6000), { url: 'models/bench.glb', scale: 5 }),
   // El de Sevilla es el 10 (activa el viaje en tren, ver journeys.ts)
   placeholder(10, [-5.9926, 37.3861], { scale: 150 }, ' · Sevilla'),
   placeholder(11, nearCenter(15000, 3000), { scale: 150 }),
-  placeholder(12, nearCenter(-17000, -19000), { scale: 150 }),
+  placeholder(12, nearCenter(-17000, -19000), { url: 'models/busstop.glb', scale: 5 }),
 ]
