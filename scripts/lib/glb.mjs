@@ -1,5 +1,8 @@
 // Utilidades comunes de los generadores de modelos (scripts/build-*-glb.mjs): escriben un glTF binario
 // a mano, sin dependencias. Las piezas se dibujan con cajas y prismas; cada `Mesh` es un material.
+// Al exportar, las caras de distinto material que quedan en el mismo plano se separan unos milímetros (ver coplanar.mjs).
+
+import { separateCoplanar } from './coplanar.mjs'
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
@@ -63,7 +66,11 @@ export const mat = (name, color, rough, emissive) => ({
   ...(emissive ? { emissiveFactor: emissive } : {}),
 })
 
-export function buildGlb(name, meshes, materials, generator = 'doce-recuerdos') {
+/**
+ * Empaqueta primitivas { positions, normals, indices, material } en un .glb. `base` es el resto del glTF:
+ * asset, scene, scenes, nodes, materials y `meshes: [{ name }]` (la primitiva se cuelga de esa malla).
+ */
+export function packGlb(base, primitivesData) {
   const chunks = []; const bufferViews = []; const accessors = []; let offset = 0
   const push = (buf, target) => {
     const padded = Buffer.alloc(Math.ceil(buf.length / 4) * 4); buf.copy(padded)
@@ -71,20 +78,22 @@ export function buildGlb(name, meshes, materials, generator = 'doce-recuerdos') 
     chunks.push(padded); offset += padded.length
     return bufferViews.length - 1
   }
-  const primitives = meshes.map((m, i) => {
+  const primitives = primitivesData.map((m) => {
     const count = m.positions.length / 3
     const min = [Infinity, Infinity, Infinity]; const max = [-Infinity, -Infinity, -Infinity]
     for (let k = 0; k < m.positions.length; k += 3) for (let j = 0; j < 3; j++) {
       min[j] = Math.min(min[j], m.positions[k + j]); max[j] = Math.max(max[j], m.positions[k + j])
     }
+    const wide = count > 65535
     const aPos = accessors.push({ bufferView: push(Buffer.from(new Float32Array(m.positions).buffer), 34962), componentType: 5126, count, type: 'VEC3', min, max }) - 1
     const aNor = accessors.push({ bufferView: push(Buffer.from(new Float32Array(m.normals).buffer), 34962), componentType: 5126, count, type: 'VEC3' }) - 1
-    const aIdx = accessors.push({ bufferView: push(Buffer.from(new Uint16Array(m.indices).buffer), 34963), componentType: 5123, count: m.indices.length, type: 'SCALAR' }) - 1
-    return { attributes: { POSITION: aPos, NORMAL: aNor }, indices: aIdx, material: i, mode: 4 }
+    const indices = wide ? new Uint32Array(m.indices) : new Uint16Array(m.indices)
+    const aIdx = accessors.push({ bufferView: push(Buffer.from(indices.buffer), 34963), componentType: wide ? 5125 : 5123, count: m.indices.length, type: 'SCALAR' }) - 1
+    return { attributes: { POSITION: aPos, NORMAL: aNor }, indices: aIdx, material: m.material, mode: 4 }
   })
   const gltf = {
-    asset: { version: '2.0', generator }, scene: 0, scenes: [{ nodes: [0] }],
-    nodes: [{ name, mesh: 0 }], meshes: [{ name, primitives }], materials,
+    ...base,
+    meshes: [{ ...base.meshes[0], primitives }],
     buffers: [{ byteLength: offset }], bufferViews, accessors,
   }
   const bin = Buffer.concat(chunks)
@@ -95,4 +104,42 @@ export function buildGlb(name, meshes, materials, generator = 'doce-recuerdos') 
   const jh = Buffer.alloc(8); jh.writeUInt32LE(json.length, 0); jh.writeUInt32LE(0x4e4f534a, 4)
   const bh = Buffer.alloc(8); bh.writeUInt32LE(bin.length, 0); bh.writeUInt32LE(0x004e4942, 4)
   return Buffer.concat([header, jh, json, bh, bin])
+}
+
+/**
+ * Lee un .glb sencillo (una malla, solo POSITION y NORMAL, sin texturas) y devuelve { base, primitives }, lo que
+ * `packGlb` necesita para volver a escribirlo. Sirve para retocar modelos que no tienen generador.
+ */
+export function parseGlb(glb) {
+  const jsonLength = glb.readUInt32LE(12)
+  const json = JSON.parse(glb.subarray(20, 20 + jsonLength).toString('utf8'))
+  const binStart = 20 + jsonLength + 8
+  const bin = glb.subarray(binStart, binStart + json.buffers[0].byteLength)
+  if (json.meshes.length !== 1 || json.images || json.textures || json.animations || json.skins) throw new Error('solo se admiten .glb de una malla sin texturas ni animaciones')
+  const read = (index, Type) => {
+    const accessor = json.accessors[index]
+    const view = json.bufferViews[accessor.bufferView]
+    const comps = { SCALAR: 1, VEC3: 3 }[accessor.type]
+    const start = bin.byteOffset + (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0)
+    return Array.from(new Type(bin.buffer.slice(start, start + accessor.count * comps * Type.BYTES_PER_ELEMENT)))
+  }
+  const indexType = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array }
+  const primitives = json.meshes[0].primitives.map((p) => {
+    const extra = Object.keys(p.attributes).filter((name) => name !== 'POSITION' && name !== 'NORMAL')
+    if (extra.length || !('NORMAL' in p.attributes) || (p.mode ?? 4) !== 4) throw new Error('solo se admiten triángulos con POSITION y NORMAL')
+    const positions = read(p.attributes.POSITION, Float32Array)
+    const indices = p.indices === undefined
+      ? Array.from({ length: positions.length / 3 }, (_, i) => i)
+      : read(p.indices, indexType[json.accessors[p.indices].componentType])
+    return { positions, normals: read(p.attributes.NORMAL, Float32Array), indices, material: p.material }
+  })
+  const { buffers, bufferViews, accessors, ...base } = json
+  return { base, primitives }
+}
+
+export function buildGlb(name, meshes, materials, generator = 'doce-recuerdos') {
+  const base = { asset: { version: '2.0', generator }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name, mesh: 0 }], meshes: [{ name }], materials }
+  const separated = separateCoplanar(meshes.map((m, i) => ({ positions: m.positions, normals: m.normals, indices: m.indices, material: i })))
+  if (separated.moved) console.log(`  ${name}: ${separated.moved} caras separadas de otras de distinto material que estaban en su mismo plano (evita el parpadeo de colores)`)
+  return packGlb(base, separated.primitives)
 }
