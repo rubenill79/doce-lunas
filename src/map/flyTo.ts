@@ -12,7 +12,7 @@ import {
   SHEET_PEEK_RATIO,
 } from '@/config'
 import type { LngLat, MonthEntry } from '@/data/months'
-import { distance } from './routeMath'
+import { distance, flightSeconds } from './routeMath'
 
 // Vuelos de cámara cinemáticos. `flyTo` de Mapbox ya hace el arco (se aleja, avanza y vuelve a
 // acercarse); aquí solo se fijan los destinos, la velocidad y el hueco que tapan los paneles.
@@ -42,15 +42,29 @@ interface FlightOptions {
 
 const prefersReducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** Curvatura del arco del vuelo (se aleja y vuelve a acercarse); 1.6 es más pronunciada que el valor por defecto de Mapbox. */
+const FLIGHT_CURVE = 1.6
+
 function fly(map: MapboxMap, camera: Camera, { speed = 0.9, maxDuration = 6500 }: FlightOptions = {}): Promise<FlightResult> {
   if (prefersReducedMotion()) {
     map.jumpTo(camera)
     return Promise.resolve('arrived')
   }
+  // El `maxDuration` de Mapbox NO recorta: si el vuelo calculado dura más, lo convierte en un salto instantáneo que acaba
+  // con otro zoom (pasaba al ir de un recuerdo a otro lejano con la cámara pegada al suelo: ~10 s a velocidad 0.9).
+  // Por eso la velocidad sube lo justo para que el vuelo quepa en `maxDuration`, y el tope de Mapbox queda holgado, solo de red de seguridad.
+  const container = map.getContainer()
+  const natural = flightSeconds(
+    { center: map.getCenter().toArray() as LngLat, zoom: map.getZoom() },
+    camera,
+    Math.max(container.clientWidth, container.clientHeight),
+    FLIGHT_CURVE,
+  )
+  const flightSpeed = Math.max(speed, (natural * 1000) / maxDuration)
   return new Promise((resolve) => {
     // Un vuelo nuevo para al anterior y este dispara su `moveend`; por eso se escucha DESPUÉS de
     // llamar a flyTo, así solo cuenta el fin del vuelo propio.
-    map.flyTo({ ...camera, curve: 1.6, speed, maxDuration, essential: true })
+    map.flyTo({ ...camera, curve: FLIGHT_CURVE, speed: flightSpeed, maxDuration: maxDuration * 2, essential: true })
     let settled = false
     const finish = (): void => {
       if (settled) return
@@ -61,7 +75,7 @@ function fly(map: MapboxMap, camera: Camera, { speed = 0.9, maxDuration = 6500 }
       resolve(distance(here, camera.center) < ARRIVAL_TOLERANCE_M ? 'arrived' : 'interrupted')
     }
     // Red de seguridad: si por lo que sea no llega `moveend`, no se deja esperando para siempre
-    const timer = setTimeout(finish, maxDuration + 2000)
+    const timer = setTimeout(finish, maxDuration * 2 + 2000)
     map.on('moveend', finish)
   })
 }

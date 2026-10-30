@@ -100,3 +100,36 @@ export function lerp(a: number, b: number, t: number): number {
 export function metersPerPixel(zoom: number, latDeg: number): number {
   return (78_271.517 * Math.cos(rad(latDeg))) / 2 ** zoom
 }
+
+/** Posición [x, y] de un punto en el plano de Mercator, en vueltas al mundo (0..1). */
+function mercator([lng, lat]: LngLat): [number, number] {
+  return [(lng + 180) / 360, 0.5 - Math.log(Math.tan(Math.PI / 4 + rad(lat) / 2)) / (2 * Math.PI)]
+}
+
+/** Punto de vista de la cámara: a dónde mira y con qué zoom. */
+export interface View {
+  center: LngLat
+  zoom: number
+}
+
+/**
+ * Segundos que tardaría `Map#flyTo` de Mapbox con velocidad 1 entre dos vistas, con la curva `curve` (el arco de van Wijk y
+ * Nuij, 2003; es el mismo cálculo que hace Mapbox) y una pantalla de `viewportPx` px de lado mayor. Hace falta porque
+ * el `maxDuration` de Mapbox no recorta los vuelos largos: los convierte en un salto instantáneo y con otro zoom.
+ */
+export function flightSeconds(from: View, to: View, viewportPx: number, curve: number): number {
+  const w0 = viewportPx
+  const w1 = w0 / 2 ** (to.zoom - from.zoom)
+  const [ax, ay] = mercator(from.center)
+  const [bx, by] = mercator(to.center)
+  // Distancia entre los centros en píxeles al zoom de partida (el mundo mide 512 · 2^zoom px)
+  const u1 = Math.hypot(bx - ax, by - ay) * 512 * 2 ** from.zoom
+  const rho2 = curve * curve
+  const r = (end: boolean): number => {
+    const b = (w1 * w1 - w0 * w0 + (end ? -1 : 1) * rho2 * rho2 * u1 * u1) / (2 * (end ? w1 : w0) * rho2 * u1)
+    return Math.log(Math.sqrt(b * b + 1) - b)
+  }
+  const s = (r(true) - r(false)) / curve
+  // Sin desplazamiento no hay arco: solo cambia el zoom
+  return u1 > 1e-6 && Number.isFinite(s) ? s : Math.abs(Math.log(w1 / w0)) / curve
+}
