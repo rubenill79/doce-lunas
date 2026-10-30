@@ -12,13 +12,20 @@ const norm = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l
 export class Mesh {
   positions = []; normals = []; indices = []
 
-  /** `k` multiplica todas las medidas: permite dibujar en metros reales y exportar a otra escala. */
-  constructor(k = 1) { this.k = k }
+  /**
+   * `k` multiplica todas las medidas: permite dibujar en metros reales y exportar a otra escala. `offset` ([x, y, z], ya en
+   * las unidades de salida) traslada la malla entera: sirve para colocar una pieza dibujada aparte (la pareja) donde toque.
+   */
+  constructor(k = 1, offset = null) { this.k = k; this.offset = offset }
 
   quad(a, b, c, d) {
     const n = norm(cross(sub(b, a), sub(c, a)))
     const base = this.positions.length / 3
-    for (const p of [a, b, c, d]) { this.positions.push(p[0] * this.k, p[1] * this.k, p[2] * this.k); this.normals.push(...n) }
+    const o = this.offset
+    for (const p of [a, b, c, d]) {
+      this.positions.push(...(o ? [p[0] * this.k + o[0], p[1] * this.k + o[1], p[2] * this.k + o[2]] : [p[0] * this.k, p[1] * this.k, p[2] * this.k]))
+      this.normals.push(...n)
+    }
     this.indices.push(base, base + 1, base + 2, base, base + 2, base + 3)
   }
 

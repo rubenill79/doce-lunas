@@ -97,12 +97,19 @@ export const MONTHS: MonthEntry[] = [
   placeholder(3, nearCenter(-300, -180), { url: 'models/room.glb', scale: 5 }),
   // Recuerdos 4, 7 y 12: una parada de autobús (scripts/build-busstop-glb.mjs). Marquesina con banco y poste, dibujada a 1/5:
   // a escala 5 mide lo real (5,2 m de ancho con el poste, 2,3 de fondo y 3,1 de alto). Su origen es el centro de la marquesina, en el
-  // suelo; el frente abierto mira al sur con giro 0 y el poste queda a la derecha viéndola de frente.
-  placeholder(4, nearCenter(600, -350), { url: 'models/busstop.glb', scale: 5 }),
+  // suelo; el frente abierto mira al sur con giro 0 y el poste queda a la derecha viéndola de frente. La pareja está sentada en el
+  // banco, al fondo y con los cristales opacos: la cámara la mira de frente (`facing`, como en los bancos) o no se vería a nadie.
+  {
+    ...placeholder(4, nearCenter(600, -350), { url: 'models/busstop.glb', scale: 5 }),
+    camera: { facing: 30 },
+  },
   placeholder(5, nearCenter(-700, 400), { scale: 80 }),
   // A partir de aquí, fuera de la vista inicial: zona de Madrid (varios km)
   placeholder(6, nearCenter(4000, 2500), { scale: 150 }),
-  placeholder(7, nearCenter(-12000, 8000), { url: 'models/busstop.glb', scale: 5 }),
+  {
+    ...placeholder(7, nearCenter(-12000, 8000), { url: 'models/busstop.glb', scale: 5 }),
+    camera: { facing: 30 },
+  },
   placeholder(8, nearCenter(-6500, -3000), { scale: 150 }),
   {
     ...placeholder(9, nearCenter(9000, -6000), { url: 'models/bench.glb', scale: 5 }),
@@ -111,5 +118,8 @@ export const MONTHS: MonthEntry[] = [
   // El de Sevilla es el 10 (activa el viaje en tren, ver journeys.ts)
   placeholder(10, [-5.9926, 37.3861], { scale: 150 }, ' · Sevilla'),
   placeholder(11, nearCenter(15000, 3000), { scale: 150 }),
-  placeholder(12, nearCenter(-17000, -19000), { url: 'models/busstop.glb', scale: 5 }),
+  {
+    ...placeholder(12, nearCenter(-17000, -19000), { url: 'models/busstop.glb', scale: 5 }),
+    camera: { facing: 30 },
+  },
 ]

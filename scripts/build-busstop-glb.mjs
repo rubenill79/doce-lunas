@@ -1,5 +1,5 @@
 // Genera public/models/busstop.glb: una parada de autobús (marquesina con banco y cartel luminoso con un corazón,
-// y el poste con el cartel azul del autobús) sobre una losa de acera.
+// y el poste con el cartel azul del autobús) sobre una losa de acera, con la pareja sentada en el banco.
 // Sin dependencias: escribe el glTF binario a mano (ver scripts/lib/glb.mjs).
 //
 // Uso:  node scripts/build-busstop-glb.mjs
@@ -10,10 +10,12 @@
 // Ejes del modelo: Y arriba, +X a la derecha viendo la parada de frente, el frente abierto mira a +Z.
 // Origen: centro de la marquesina, en el suelo (la losa de la acera tiene 6 cm de grosor). El poste queda a la
 // derecha, a 2,55 m del centro. Con el giro 0 el frente mira al sur (ver modelos-recuerdos: rumbo = giro + 180).
+// La pareja es la misma que la del banco (scripts/lib/couple.mjs), a tamaño real: sentada mide ~1,35 m.
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SEAT_BACK, SEAT_FRONT, SEAT_TOP, UNIT_M, drawCouple } from './lib/couple.mjs'
 import { Mesh, buildGlb, mat } from './lib/glb.mjs'
 
 const OUT = fileURLToPath(new URL('../public/models/busstop.glb', import.meta.url))
@@ -80,8 +82,17 @@ lightbox.box(BX - 0.03, BX + 0.03, 0.35, 2.15, -BZ + 0.1, BZ - 0.1)
 }
 
 // --- Banco corrido dentro de la marquesina, pegado al fondo ---
-seat.box(-1.2, 0.8, 0.42, 0.47, -0.55, -0.15)
-for (const x of [-1.1, 0.7]) frame.box(x - 0.03, x + 0.03, G, 0.42, -0.5, -0.2)
+// Tiene la altura (0,47 m sobre el suelo) y el fondo (0,58 m) del asiento sobre el que está dibujada la pareja: ella y él se sientan
+// con la espalda junto al borde trasero y las rodillas pasado el delantero. COUPLE_Z es el z del origen de la pareja (un poco por
+// delante del cristal del fondo, que acaba en z = -0,665, para que el brazo que la rodea no lo toque) y COUPLE_X su centro, en el del banco.
+const COUPLE_X = -0.19
+const COUPLE_Z = -0.42
+const SEAT_TOP_Y = G + SEAT_TOP * UNIT_M
+const SEAT_Z = [COUPLE_Z + SEAT_BACK * UNIT_M, COUPLE_Z + SEAT_FRONT * UNIT_M]
+seat.box(-1.2, 0.8, SEAT_TOP_Y - 0.05, SEAT_TOP_Y, SEAT_Z[0], SEAT_Z[1])
+for (const x of [-1.1, 0.7]) frame.box(x - 0.03, x + 0.03, G, SEAT_TOP_Y - 0.05, SEAT_Z[0] + 0.05, SEAT_Z[1] - 0.05)
+// La pareja se dibuja en unidades de banco: k las pasa a metros y luego a la escala de salida; el desplazamiento ya va en esa escala
+const couple = drawCouple({ k: UNIT_M * SCALE_FACTOR, offset: [COUPLE_X * SCALE_FACTOR, G * SCALE_FACTOR, COUPLE_Z * SCALE_FACTOR] })
 
 // --- Poste de la parada: cartel azul con el autobús, y placa blanca con las líneas ---
 frame.box(POLE_X - 0.03, POLE_X + 0.03, G, POLE_H, POLE_Z - 0.03, POLE_Z + 0.03)
@@ -108,11 +119,11 @@ for (const [y, half] of [[2.27, 0.15], [2.17, 0.11], [2.07, 0.13]]) onBothFaces(
 
 const glb = buildGlb(
   'parada-bus',
-  Object.values(parts).map((p) => p.mesh),
-  Object.values(parts).map((p) => p.material),
+  [...Object.values(parts).map((p) => p.mesh), ...couple.meshes],
+  [...Object.values(parts).map((p) => p.material), ...couple.materials],
   'doce-recuerdos build-busstop-glb',
 )
 mkdirSync(dirname(OUT), { recursive: true })
 writeFileSync(OUT, glb)
-const triangles = Object.values(parts).reduce((sum, p) => sum + p.mesh.indices.length / 3, 0)
+const triangles = [...Object.values(parts).map((p) => p.mesh), ...couple.meshes].reduce((sum, m) => sum + m.indices.length / 3, 0)
 console.log(`busstop.glb ${glb.length} bytes, ${triangles} triángulos → ${OUT}`)
