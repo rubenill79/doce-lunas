@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, onUnmounted } from 'vue'
 import CalendarBar from '@/components/CalendarBar.vue'
+import FireworksOverlay from '@/components/FireworksOverlay.vue'
 import LockedOverlay from '@/components/LockedOverlay.vue'
 import MapView from '@/components/MapView.vue'
 import MonthPanel from '@/components/MonthPanel.vue'
@@ -31,6 +32,8 @@ onUnmounted(() => document.removeEventListener('visibilitychange', onVisibilityC
 
 <template>
   <MapView @select="navigation.goToMonth" @select-station="journey.openStation" />
+  <!-- Fuegos artificiales al llegar la cámara a un recuerdo (por debajo de la hoja) -->
+  <FireworksOverlay />
   <component :is="EditorPanel" v-if="EditorPanel && places.editing" />
 
   <!-- Parte inferior: aviso de bloqueo y tarjeta de estación encima de la barra de recuerdos -->
