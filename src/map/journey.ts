@@ -1,30 +1,18 @@
-import type { ExpressionSpecification, GeoJSONSource, Map as MapboxMap } from 'mapbox-gl'
-import { JOURNEY_DURATION_S, JOURNEY_PITCH, JOURNEY_ZOOM, MAP_PITCH, MAP_ZOOM, TRAIN_SCREEN_PX } from '@/config'
+import type { ExpressionSpecification, Map as MapboxMap } from 'mapbox-gl'
+import { JOURNEY_DURATION_S, JOURNEY_PITCH, JOURNEY_ZOOM, MAP_PITCH, MAP_ZOOM } from '@/config'
 import type { LngLat } from '@/data/months'
-import { ensureModel, modelPaint, modelSlot } from './models'
-import { easeInOutSine, headingAt, lerp, lerpAngle, metersPerPixel, pointAt, smoothstep } from './routeMath'
+import { easeInOutSine, headingAt, lerp, lerpAngle, pointAt, smoothstep } from './routeMath'
 import type { Route } from './routeMath'
+import { createTrain } from './train'
 
-// Viaje en tren: la cámara sigue a un tren por la vía en una vista aérea. Empieza cerca de la
-// estación de salida, se aleja hasta ver el trayecto, recorre la línea (que se va dibujando) y vuelve
+// Viaje en tren: la cámara sigue a un tren (map/train.ts: cabeza, coches y cola) por la vía en una vista aérea. Empieza cerca de
+// la estación de salida, se aleja hasta ver el trayecto, recorre la línea (que se va dibujando) y vuelve
 // a acercarse a la estación de llegada. Todo va por tiempo, no por fotogramas, así que dura lo mismo
 // en un móvil lento.
 
 const ROUTE_SOURCE = 'journey-route'
-const TRAIN_SOURCE = 'journey-train'
 const LAYER_BASE = 'journey-route-base'
 const LAYER_TRAIL = 'journey-route-trail'
-const LAYER_TRAIN = 'journey-train'
-
-const TRAIN_URL = 'models/train.glb'
-/** Largo del .glb del tren en sus unidades (metros). Sirve para calcular la escala por zoom. */
-const TRAIN_MODEL_LENGTH = 8
-/**
- * Giro que hay que sumar al rumbo para que el morro del modelo (que apunta a +Z en el .glb) mire
- * hacia donde avanza. Calibrado mirando el mapa: con 0° el morro rojo salía hacia atrás. Hay que
- * revisarlo si se cambia el modelo del tren por otro con otra orientación.
- */
-const TRAIN_HEADING_OFFSET_DEG = 180
 
 /** Fracción del tiempo que se dedica a alejarse al empezar y a acercarse al llegar. */
 const PHASE = 0.14
@@ -59,10 +47,6 @@ export interface JourneyHandle {
 
 const clamp01 = (t: number): number => Math.min(Math.max(t, 0), 1)
 
-function pointFeature(coords: LngLat): GeoJSON.Feature<GeoJSON.Point> {
-  return { type: 'Feature', geometry: { type: 'Point', coordinates: coords }, properties: {} }
-}
-
 /** Desactiva los gestos durante el viaje y devuelve una función que deja cada uno como estaba. */
 function lockInteraction(map: MapboxMap): () => void {
   const wasEnabled = INTERACTION_HANDLERS.filter((name) => map[name].isEnabled())
@@ -96,21 +80,11 @@ function addJourneyLayers(map: MapboxMap, route: Route): void {
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': '#ffd36b', 'line-width': width, 'line-trim-offset': [0, 1] },
   })
-
-  map.addSource(TRAIN_SOURCE, { type: 'geojson', data: pointFeature(route.coords[0] as LngLat) })
-  map.addLayer({
-    id: LAYER_TRAIN,
-    type: 'model',
-    ...modelSlot(map),
-    source: TRAIN_SOURCE,
-    layout: { 'model-id': ensureModel(map, TRAIN_URL) },
-    paint: modelPaint({ url: TRAIN_URL, scale: 1 }),
-  })
 }
 
 function removeJourneyLayers(map: MapboxMap): void {
-  for (const id of [LAYER_TRAIN, LAYER_TRAIL, LAYER_BASE]) if (map.getLayer(id)) map.removeLayer(id)
-  for (const id of [TRAIN_SOURCE, ROUTE_SOURCE]) if (map.getSource(id)) map.removeSource(id)
+  for (const id of [LAYER_TRAIL, LAYER_BASE]) if (map.getLayer(id)) map.removeLayer(id)
+  if (map.getSource(ROUTE_SOURCE)) map.removeSource(ROUTE_SOURCE)
 }
 
 /**
@@ -121,6 +95,7 @@ export function playJourney(map: MapboxMap, route: Route, options: JourneyOption
   const durationMs = (options.duration ?? JOURNEY_DURATION_S) * 1000
   const unlock = lockInteraction(map)
   addJourneyLayers(map, route)
+  const train = createTrain(map, route.coords[0] as LngLat)
 
   const startCenter = map.getCenter().toArray() as LngLat
   const startZoom = map.getZoom()
@@ -159,10 +134,7 @@ export function playJourney(map: MapboxMap, route: Route, options: JourneyOption
     map.setPaintProperty(LAYER_TRAIL, 'line-trim-offset', [meters / route.total, 1])
 
     // El tren mide siempre TRAIN_SCREEN_PX en pantalla: la escala sigue al zoom
-    const scale = (TRAIN_SCREEN_PX * metersPerPixel(zoom, position[1])) / TRAIN_MODEL_LENGTH
-    map.getSource<GeoJSONSource>(TRAIN_SOURCE)?.setData(pointFeature(position))
-    map.setPaintProperty(LAYER_TRAIN, 'model-scale', [scale, scale, scale])
-    map.setPaintProperty(LAYER_TRAIN, 'model-rotation', [0, 0, heading + TRAIN_HEADING_OFFSET_DEG])
+    train.update(route, meters, zoom)
 
     options.onProgress?.(t)
   }
@@ -174,6 +146,7 @@ export function playJourney(map: MapboxMap, route: Route, options: JourneyOption
     // Pase lo que pase, la cámara acaba en la estación de llegada
     const arrival = route.coords[route.coords.length - 1] as LngLat
     map.jumpTo({ center: arrival, zoom: MAP_ZOOM, pitch: MAP_PITCH, bearing })
+    train.remove()
     removeJourneyLayers(map)
     unlock()
     options.onProgress?.(1)

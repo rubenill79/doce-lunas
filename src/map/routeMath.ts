@@ -73,6 +73,38 @@ export function headingAt(route: Route, meters: number, windowM: number): number
   return bearing(a, b)
 }
 
+/** Punto al que se llega saliendo de `from` con el rumbo `bearingDeg` (grados) y recorriendo `meters` (círculo máximo). */
+export function destination(from: LngLat, bearingDeg: number, meters: number): LngLat {
+  const angular = meters / EARTH_RADIUS_M
+  const brg = rad(bearingDeg)
+  const lat1 = rad(from[1])
+  const lat2 = Math.asin(Math.sin(lat1) * Math.cos(angular) + Math.cos(lat1) * Math.sin(angular) * Math.cos(brg))
+  const lng2 = rad(from[0]) + Math.atan2(Math.sin(brg) * Math.sin(angular) * Math.cos(lat1), Math.cos(angular) - Math.sin(lat1) * Math.sin(lat2))
+  return [((deg(lng2) + 540) % 360) - 180, deg(lat2)]
+}
+
+/**
+ * Como `pointAt`, pero fuera de la línea (antes del inicio o después del final) la prolonga en recta con el rumbo del primer o
+ * del último tramo. Sirve para colocar un tren largo: al salir, sus coches quedan detrás de la estación, donde no hay línea.
+ */
+export function extendedPointAt(route: Route, meters: number): LngLat {
+  const last = route.coords.length - 1
+  if (meters < 0) {
+    const first = route.coords[0] as LngLat
+    return destination(first, bearing(route.coords[1] as LngLat, first), -meters)
+  }
+  if (meters > route.total) {
+    const end = route.coords[last] as LngLat
+    return destination(end, bearing(route.coords[last - 1] as LngLat, end), meters - route.total)
+  }
+  return pointAt(route, meters)
+}
+
+/** Rumbo en `meters` medido entre los puntos de `halfSpanM` antes y después (con la línea prolongada en los extremos). */
+export function extendedHeadingAt(route: Route, meters: number, halfSpanM: number): number {
+  return bearing(extendedPointAt(route, meters - halfSpanM), extendedPointAt(route, meters + halfSpanM))
+}
+
 /** Interpola entre dos ángulos (grados) por el camino más corto. */
 export function lerpAngle(a: number, b: number, t: number): number {
   const diff = ((((b - a) % 360) + 540) % 360) - 180

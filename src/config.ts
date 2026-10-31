@@ -59,8 +59,8 @@ export const BUILDINGS_HANDOFF_ZOOM = 15.4
 export const JOURNEY_DURATION_S = 45
 export const JOURNEY_ZOOM = 9.2
 export const JOURNEY_PITCH = 50
-/** Largo del tren en pantalla (px CSS) durante el viaje, para que se vea igual desde cualquier zoom. */
-export const TRAIN_SCREEN_PX = 40
+/** Largo de TODO el tren (de un morro al otro) en pantalla (px CSS) durante el viaje, para que se vea igual desde cualquier zoom. */
+export const TRAIN_SCREEN_PX = 220
 
 /** Cámara al abrir un recuerdo. La hoja inferior tapa parte del mapa: se reserva ese alto para que el modelo quede visible. */
 export const MONTH_FOCUS_ZOOM = 16.9
