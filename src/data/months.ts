@@ -99,6 +99,16 @@ export const MONTHS: MonthEntry[] = [
   // Con la posición de places.json, a la inclinación habitual (62°) un edificio de delante tapa el banco del 1
   {
     ...placeholder(1, nearCenter(0, 0), { url: 'models/bench.glb', scale: 5 }),
+    // Recuerdo 1: el banco donde quedasteis por primera vez. El primer párrafo se muestra más grande y es el que se ve con la hoja
+    // a media altura: tiene que valer solo. Los párrafos se separan con una línea en blanco.
+    title: 'Donde empezó todo',
+    text: [
+      'Aquí fue donde quedamos por primera vez. Hace un año, en este mismo banco, y los dos tan tímidos que cuesta creerlo viéndonos ahora.',
+      'Hasta que me diste un beso. Un solo beso, y me enamoró. No hizo falta nada más.',
+      'Ha pasado un año desde aquel día y no se parece a nada de lo que imaginé entonces: un año de irnos conociendo, de reírnos, de días normales que contigo dejan de serlo y de ir perdiendo poco a poco la vergüenza.',
+      'Estos doce recuerdos son un paseo por ese año. Empiezo por este banco porque es donde empezó todo, y cada día se abrirá uno nuevo.',
+      'Gracias por aquel beso, y por todo lo que vino después.',
+    ].join('\n\n'),
     camera: { pitch: 45, facing: 30 },
   },
   {
