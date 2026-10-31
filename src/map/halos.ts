@@ -1,12 +1,14 @@
 import mapboxgl from 'mapbox-gl'
 import type { Map as MapboxMap, Marker } from 'mapbox-gl'
-import { HALO_MAX_ZOOM } from '@/config'
-import type { LngLat } from '@/data/months'
+import { HALO_EDITING_MAX_ZOOM, HALO_FLOAT_MARGIN_M, HALO_MAX_ZOOM } from '@/config'
+import type { LngLat, ModelSpec } from '@/data/months'
+import { modelHeight } from './modelBounds'
 import './halos.css'
 
-// Desde lejos los modelos del mapa no se ven (están en metros reales), así que a zoom bajo cada
-// mes se representa con un halo: un marcador HTML con el número del mes que pulsa si está
-// desbloqueado. Son marcadores HTML y no una capa del mapa a propósito: la animación es CSS (la
+// Desde lejos los modelos del mapa no se ven (están en metros reales), así que cada mes se
+// representa con un halo: un marcador HTML con el número del mes que pulsa si está
+// desbloqueado. Se ve hasta casi el zoom máximo; de cerca flota sobre su modelo (a la altura del modelo más un margen) para no
+// taparlo. Son marcadores HTML y no una capa del mapa a propósito: la animación es CSS (la
 // resuelve el compositor) y no obliga al mapa, que ya va justo con el terreno, a redibujarse en
 // cada fotograma.
 
@@ -15,12 +17,16 @@ export interface HaloItem {
   id: number
   coords: LngLat
   unlocked: boolean
+  /** Modelo del mes: el halo flota sobre su punto más alto. */
+  model: ModelSpec
 }
 
 export interface Halos {
   update(items: HaloItem[]): void
   /** Resalta el halo del mes abierto (o ninguno). */
   setActive(id: number | null): void
+  /** Con el editor abierto los halos se retiran antes al acercarse: de cerca estorban al colocar los modelos. */
+  setEditing(editing: boolean): void
   destroy(): void
 }
 
@@ -28,11 +34,27 @@ interface Entry {
   marker: Marker
   button: HTMLButtonElement
   coords: LngLat
+  /** Altura sobre el suelo a la que flota, según el modelo y su escala; sirve para no recalcularla si no cambian. */
+  floatKey: string
 }
 
 export function createHalos(map: MapboxMap, onSelect: (id: number) => void): Halos {
   const entries = new Map<number, Entry>()
-  let visible = map.getZoom() < HALO_MAX_ZOOM
+  let editing = false
+  const maxZoom = (): number => (editing ? HALO_EDITING_MAX_ZOOM : HALO_MAX_ZOOM)
+  let visible = map.getZoom() < maxZoom()
+
+  /** Sube el halo sobre su modelo. La altura se lee del .glb, así que llega un instante después de crearlo. */
+  function float(entry: Entry, model: ModelSpec): void {
+    const key = `${model.url}|${model.scale}|${model.elevation ?? 0}`
+    if (entry.floatKey === key) return
+    entry.floatKey = key
+    void modelHeight(model.url).then((height) => {
+      // Si mientras tanto se cambió el modelo o se quitó el halo, esta respuesta ya no vale
+      if (entry.floatKey !== key) return
+      entry.marker.setAltitude(height * model.scale + (model.elevation ?? 0) + HALO_FLOAT_MARGIN_M)
+    })
+  }
 
   function createEntry(item: HaloItem): Entry {
     // El contenedor lo posiciona Mapbox con su propio `transform`; el botón va dentro para poder animarlo
@@ -55,7 +77,9 @@ export function createHalos(map: MapboxMap, onSelect: (id: number) => void): Hal
     })
     anchor.append(button)
     const marker = new mapboxgl.Marker({ element: anchor, anchor: 'center' }).setLngLat(item.coords).addTo(map)
-    return { marker, button, coords: item.coords }
+    const entry: Entry = { marker, button, coords: item.coords, floatKey: '' }
+    float(entry, item.model)
+    return entry
   }
 
   function sync(): void {
@@ -64,7 +88,7 @@ export function createHalos(map: MapboxMap, onSelect: (id: number) => void): Hal
 
   // Solo se toca el DOM al cruzar el umbral de zoom, no en cada fotograma del zoom
   function onZoom(): void {
-    const next = map.getZoom() < HALO_MAX_ZOOM
+    const next = map.getZoom() < maxZoom()
     if (next === visible) return
     visible = next
     sync()
@@ -88,6 +112,7 @@ export function createHalos(map: MapboxMap, onSelect: (id: number) => void): Hal
           entry.marker.setLngLat(item.coords)
           entry.coords = item.coords
         }
+        float(entry, item.model)
         entry.button.classList.toggle('halo--unlocked', item.unlocked)
         entry.button.classList.toggle('halo--locked', !item.unlocked)
       }
@@ -95,6 +120,10 @@ export function createHalos(map: MapboxMap, onSelect: (id: number) => void): Hal
     },
     setActive(id) {
       for (const [entryId, { button }] of entries) button.classList.toggle('halo--active', entryId === id)
+    },
+    setEditing(value) {
+      editing = value
+      onZoom()
     },
     destroy() {
       map.off('zoom', onZoom)

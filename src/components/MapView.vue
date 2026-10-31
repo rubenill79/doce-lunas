@@ -33,7 +33,7 @@ const monthItems = (): PlacedModel[] =>
   places.months.map((m) => ({ key: String(m.id), coords: m.coords, model: m.model }))
 
 const haloItems = (): HaloItem[] =>
-  places.months.map((m) => ({ id: m.id, coords: m.coords, unlocked: calendar.isUnlocked(m.id) }))
+  places.months.map((m) => ({ id: m.id, coords: m.coords, unlocked: calendar.isUnlocked(m.id), model: m.model }))
 
 /**
  * Estaciones que se pueden tocar: las de viajes ya desbloqueados. Sin modelo propio, su edificio es el del
@@ -60,6 +60,7 @@ onMounted(() => {
   })
   halos.update(haloItems())
   halos.setActive(calendar.activeId)
+  halos.setEditing(places.editing)
 
   m.on('style.load', () => {
     enableTerrain(m)
@@ -89,6 +90,10 @@ watch([() => places.months, () => calendar.unlockedIds], () => halos?.update(hal
 watch(
   () => calendar.activeId,
   (id) => halos?.setActive(id),
+)
+watch(
+  () => places.editing,
+  (editing) => halos?.setEditing(editing),
 )
 
 // map.remove() libera el contexto WebGL y todos los listeners del mapa

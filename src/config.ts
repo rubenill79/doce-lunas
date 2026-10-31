@@ -81,9 +81,15 @@ export const STATION_TOUCH_RADIUS_PX = 22
 /** Un hito a más de estos km del centro se considera «lejos»: se llega por la estación y el tren, y queda fuera de la vista general. */
 export const FAR_KM = 100
 
-/** Vista general: inclinación, y zoom por debajo del cual los halos sustituyen a los modelos (que desde lejos no se ven). */
+/**
+ * Vista general: inclinación. Y los halos con el número de cada recuerdo (map/halos.ts): se ven hasta casi el zoom máximo
+ * (MAP_MAX_ZOOM) y, con el editor abierto, solo hasta HALO_EDITING_MAX_ZOOM. De cerca flotan HALO_FLOAT_MARGIN_M metros por
+ * encima del punto más alto de su modelo.
+ */
 export const OVERVIEW_PITCH = 45
-export const HALO_MAX_ZOOM = 14
+export const HALO_MAX_ZOOM = 21.7
+export const HALO_EDITING_MAX_ZOOM = 14
+export const HALO_FLOAT_MARGIN_M = 2
 
 /** Query param que activa el modo preview (ver los 12 recuerdos sin esperar). Poco obvio a propósito. */
 export const PREVIEW_PARAM = 'recuerdo'
