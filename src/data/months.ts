@@ -34,6 +34,20 @@ export interface MonthEntry {
   camera?: { zoom?: number; pitch?: number; bearing?: number; facing?: number }
 }
 
+/**
+ * Textos del aviso que sale al pulsar un recuerdo que todavía no se abre (LockedOverlay.vue). No enseña el título del
+ * recuerdo: sería un spoiler. `{date}` se sustituye por el día en que se abre («1 de noviembre») y `{n}` por los días que faltan.
+ * El aviso es una tarjeta estrecha en el móvil: el título cabe en una línea con unos 25 caracteres.
+ */
+export const LOCKED_TEXT = {
+  title: 'Todavía no… pero ya viene',
+  opens: 'Se abre el {date}',
+  remaining: 'Faltan {n} días',
+  /** Cuando se abre mañana cambian el título y el recuento (`opens` se mantiene). */
+  titleTomorrow: 'Es mañana',
+  remainingTomorrow: 'Solo falta una noche',
+}
+
 /** Desplaza el centro del mapa en metros aprox. (solo para los datos de ejemplo). */
 function nearCenter(eastM: number, northM: number): LngLat {
   const [lng, lat] = MAP_CENTER

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { LOCKED_TEXT } from '@/data/months'
 import { daysUntil, formatDay } from '@/format'
 import { useCalendarStore } from '@/stores/calendar'
 import { useNavigationStore } from '@/stores/navigation'
@@ -13,20 +14,22 @@ const locked = computed(() => {
   return month && !calendar.isUnlocked(month.id) ? month : null
 })
 
-const opens = computed(() => (locked.value ? `Se abre el ${formatDay(locked.value.date)}` : ''))
+/** Días que faltan para que se abra (el texto del aviso distingue «mañana» del resto). */
+const days = computed(() => (locked.value ? daysUntil(locked.value.date, calendar.today) : 0))
+const tomorrow = computed(() => days.value <= 1)
 
-const remaining = computed(() => {
-  if (!locked.value) return ''
-  const days = daysUntil(locked.value.date, calendar.today)
-  return days <= 1 ? 'Mañana' : `Faltan ${days} días`
-})
+const title = computed(() => (tomorrow.value ? LOCKED_TEXT.titleTomorrow : LOCKED_TEXT.title))
+const opens = computed(() => (locked.value ? LOCKED_TEXT.opens.replace('{date}', formatDay(locked.value.date)) : ''))
+const remaining = computed(() =>
+  tomorrow.value ? LOCKED_TEXT.remainingTomorrow : LOCKED_TEXT.remaining.replace('{n}', String(days.value)),
+)
 </script>
 
 <template>
   <section v-if="locked" class="locked" role="status" data-testid="locked-overlay">
     <span class="recuerdo" aria-hidden="true">{{ locked.id }}</span>
     <div class="text">
-      <strong>Este recuerdo aún no llega</strong>
+      <strong>{{ title }}</strong>
       <small>{{ opens }}</small>
       <small>{{ remaining }}</small>
     </div>
