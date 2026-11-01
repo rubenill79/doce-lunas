@@ -113,6 +113,16 @@ export const MONTHS: MonthEntry[] = [
   },
   {
     ...placeholder(2, nearCenter(250, 120), { url: 'models/bench.glb', scale: 5 }),
+    // Recuerdo 2: otro banco. Los primeros «te quiero» y «te amo» NO se dijeron exactamente en ese banco, pero estar allí hizo
+    // que llegaran (así lo contó el usuario). Lo que sí pasó allí: las cosas más hondas y el primer llanto.
+    title: 'Donde nos abrimos',
+    text: [
+      'No fue exactamente aquí donde nos dijimos por primera vez «te quiero» y «te amo», pero estar aquí hizo que llegaran.',
+      'Aquí nos abrimos de verdad: nos contamos cosas profundas de cada uno, de las que no se cuentan a cualquiera, y por primera vez lloramos juntos.',
+      'Si el primer banco fue el de los nervios, este fue el de la confianza. Aquí dejamos de enseñarnos solo lo mejor de nosotros y empezamos a enseñarnos todo, y descubrí que contigo no hace falta esconder nada.',
+      'Hay palabras que cuestan decir en voz alta hasta que las dices con la persona adecuada. Las nuestras llegaron, y siguen siendo ciertas.',
+      'Gracias por escucharme, por llorar conmigo y por quererme tal como soy.',
+    ].join('\n\n'),
     camera: { facing: 30 },
   },
   // Recuerdo 3, la casa: una habitación abierta pegada a la fachada sur del bloque (scripts/build-room-glb.mjs).
