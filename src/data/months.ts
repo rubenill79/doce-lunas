@@ -128,7 +128,20 @@ export const MONTHS: MonthEntry[] = [
   // Recuerdo 3, la casa: una habitación abierta pegada a la fachada sur del bloque (scripts/build-room-glb.mjs).
   // Está dibujada a 1/5, así que a escala 5 mide lo real (4 × 3,4 × 2,7 m). Su origen es el centro de la pared del
   // fondo: las coordenadas son las de la fachada, la elevación es la altura del suelo y el giro 0 la abre al sur.
-  placeholder(3, nearCenter(-300, -180), { url: 'models/room.glb', scale: 5 }),
+  {
+    ...placeholder(3, nearCenter(-300, -180), { url: 'models/room.glb', scale: 5 }),
+    // Recuerdo 3: la habitación del usuario, un lugar muy especial para ella: donde se siente cómoda y en paz, y donde han
+    // hablado, reído, bailado, escuchado y dormido, entre otras muchas cosas. «Escuchado» queda sin complemento a propósito:
+    // no se sabe si es música o escucharse el uno al otro.
+    title: 'Donde estás en paz',
+    text: [
+      'Esta es mi habitación, pero se ha convertido en tu sitio: el lugar donde te sientes cómoda y en paz.',
+      'Aquí hemos hablado, reído, bailado, escuchado y dormido, y mil cosas más que no caben en una lista.',
+      'Me encanta verte tan a gusto aquí, tan tranquila. Es como si el mundo se quedara fuera por un rato y solo existiéramos los dos.',
+      'Hay recuerdos que son un día concreto y otros que son un sitio entero. Este es de los segundos: no es un solo momento, son todos los ratos pequeños de este año que han pasado entre estas paredes.',
+      'Gracias por llenar este cuarto de tanto. Aquí siempre tendrás tu sitio.',
+    ].join('\n\n'),
+  },
   // Recuerdos 4, 7 y 12: una parada de autobús (scripts/build-busstop-glb.mjs). Marquesina con banco y poste, dibujada a 1/5:
   // a escala 5 mide lo real (5,2 m de ancho con el poste, 2,3 de fondo y 3,1 de alto). Su origen es el centro de la marquesina, en el
   // suelo; el frente abierto mira al sur con giro 0 y el poste queda a la derecha viéndola de frente. La pareja está sentada en el
