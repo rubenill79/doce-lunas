@@ -125,11 +125,15 @@ export const MONTHS: MonthEntry[] = [
     ].join('\n\n'),
     camera: { facing: 30 },
   },
-  // Recuerdo 3, la casa: una habitación abierta pegada a la fachada sur del bloque (scripts/build-room-glb.mjs).
-  // Está dibujada a 1/5, así que a escala 5 mide lo real (4 × 3,4 × 2,7 m). Su origen es el centro de la pared del
-  // fondo: las coordenadas son las de la fachada, la elevación es la altura del suelo y el giro 0 la abre al sur.
+  // Recuerdo 3, la habitación del usuario: una habitación abierta pegada a la fachada de un bloque, hecha a partir de una foto
+  // de la real (scripts/build-room-glb.mjs). Está dibujada a 1/5, así que a escala 5 mide lo real (3 × 4 × 2,5 m, a ojo). Su origen
+  // es el centro de la pared del fondo: las coordenadas son las de la fachada, la elevación es la altura del suelo y el giro 0
+  // la abre al sur. La cámara la mira de frente (`facing`, como los bancos): con el rumbo estándar se vería la pared cerrada.
   {
     ...placeholder(3, nearCenter(-300, -180), { url: 'models/room.glb', scale: 5 }),
+    // Zoom más cerca que el que sale por la escala (20,5): el interior lleva muchos detalles pequeños (monitores, silla, cama).
+    // Con 21,4 la habitación se corta por arriba (la hoja tapa la parte baja de la pantalla).
+    camera: { zoom: 21, facing: 10 },
     // Recuerdo 3: la habitación del usuario, un lugar muy especial para ella: donde se siente cómoda y en paz, y donde han
     // hablado, reído, bailado, escuchado y dormido, entre otras muchas cosas. «Escuchado» queda sin complemento a propósito:
     // no se sabe si es música o escucharse el uno al otro.
