@@ -152,6 +152,18 @@ export const MONTHS: MonthEntry[] = [
   // banco, al fondo y con los cristales opacos: la cámara la mira de frente (`facing`, como en los bancos) o no se vería a nadie.
   {
     ...placeholder(4, nearCenter(600, -350), { url: 'models/busstop.glb', scale: 5 }),
+    // Recuerdo 4: una de las paradas donde el usuario esperaba el bus de vuelta al ir a verla. ELLA trabajaba (en un McDonald's) y
+    // estudiaba entonces; ya se graduó y dejó ese trabajo (el usuario lo aclaró: yo había supuesto que era él). No se sabe si iba a
+    // verla al propio McDonald's o solo a verla: el texto no lo dice.
+    title: 'La parada de vuelta',
+    text: [
+      'Esta es una de las paradas en las que esperaba el autobús de vuelta cuando iba a verte.',
+      'Eran los tiempos en los que trabajabas en el McDonald’s y estudiabas a la vez, con poco tiempo para casi todo. Aun así, siempre encontrábamos la manera de vernos.',
+      'Esperar aquí era el final de cada visita, y ya estaba pensando en la próxima vez que te vería.',
+      'Ya te graduaste y dejaste aquel trabajo, y estoy muy orgulloso de que lo hayas conseguido.',
+      'Trabajar y estudiar a la vez no es fácil, y tú lo hiciste hasta el final. Enhorabuena, de verdad.',
+      'Gracias por hacerme un hueco en aquellos días tan llenos.',
+    ].join('\n\n'),
     camera: { facing: 30 },
   },
   placeholder(5, nearCenter(-700, 400), { scale: 80 }),
