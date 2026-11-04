@@ -1,6 +1,10 @@
 {
   "headers": [
     {
+      "source": "/models/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
       "source": "/data/ciudad/(.*)",
       "headers": [
         { "key": "Content-Encoding", "value": "gzip" },
