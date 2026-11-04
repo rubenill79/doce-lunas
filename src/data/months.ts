@@ -166,7 +166,34 @@ export const MONTHS: MonthEntry[] = [
     ].join('\n\n'),
     camera: { facing: 30 },
   },
-  placeholder(5, nearCenter(-700, 400), { scale: 80 }),
+  // Recuerdo 5, el Museo del Prado: el marcador está en el Monumento a Velázquez, delante de la fachada oeste, y Mapbox Standard ya
+  // dibuja el edificio real con todo detalle, así que el modelo no es el museo sino lo que uno se lleva de él: «El beso», un cuadro
+  // de píxeles de los dos besándose (scripts/build-painting-glb.mjs; idea del usuario). Dibujado a 1/5: a escala 5 mide lo
+  // dibujado (lienzo de 4,8 × 3,6 m a propósito: un cuadro de tamaño real no se vería en el mapa). Su cara mira a +Z (al sur con giro 0);
+  // con giro 90 mira al oeste, hacia el Paseo del Prado, y el museo queda detrás: es el giro por defecto, que places.json puede cambiar.
+  {
+    ...placeholder(5, nearCenter(-700, 400), { url: 'models/painting.glb', scale: 5, rotation: [0, 0, 90] }),
+    // Recuerdo 5, lo que contó el usuario: un día muy especial; comieron en un asador argentino y pasaron toda la tarde en el Prado.
+    // La entrada: ella no pagó por ser estudiante y al usuario le tocó comprar el pack con un libro para que saliera a cuenta. El
+    // usuario le iba explicando lo que recordaba de historia del arte (sorprendentemente bastante) y fue muy bonito. El susto: se
+    // quedó un buen rato mirando un cuadro, ella se fue y no la encontraba; estaba en una zona de descanso, algo mareada de tanta
+    // gente. Al final los echaron del museo «como si fueran delincuentes» porque cerraba. Lo cuenta todo entre risas. No dijo qué
+    // cuadros vieron ni cómo reaccionó ella, y el texto no lo inventa. Son de Claude: la última frase (une el cuadro del modelo con
+    // el día), «solo tú, yo y unos cuantos siglos de arte» y «no me habría ido a ningún otro sitio».
+    title: 'Una tarde en el Prado',
+    text: [
+      'Fue un día muy especial: comimos en un asador argentino y pasamos toda la tarde en el Museo del Prado.',
+      'La entrada ya tuvo su gracia: tú no pagaste por ser estudiante y a mí me tocó comprar el pack que incluía un libro para que la entrada saliera a cuenta. Acabé con libro y todo.',
+      'Yo te iba explicando lo que recordaba de historia del arte y, para mi sorpresa, recordaba bastante más de lo que esperaba. Ir de sala en sala contándote lo que sabía fue muy bonito.',
+      'Lo mejor no fue lo que sabía ni lo que vimos, aunque fuera el Prado: fue poder compartirlo contigo. Una tarde entera mirando cuadros, hablando de ellos y dejando que pasara el tiempo, solo tú, yo y unos cuantos siglos de arte. Fue de esas tardes en las que no me habría ido a ningún otro sitio.',
+      'Eso sí, hubo un momento de pánico: me quedé mirando un cuadro un buen rato y, cuando me giré, ya no estabas. Me asusté mucho y te busqué sin éxito, hasta que te encontré en una zona de descanso, un poco mareada de tanta gente. Ahora me hace gracia, pero en ese momento no; menos mal que solo fue un mareo.',
+      'Y el final fue de comedia: como el museo cerraba, nos echaron como si fuéramos delincuentes. Todavía me río al acordarme.',
+      'Entre todos los cuadros del Prado, el que me llevo de ese día es este, el nuestro. Gracias por esa tarde, susto incluido.',
+    ].join('\n\n'),
+    // Sin `zoom` fijo a propósito: el usuario ajusta la escala en el editor (la pasó de 5 a 28) y el zoom sale solo de ella, así el
+    // cuadro entra entero con cualquier escala. `facing` lo mira de frente con un ligero tres cuartos.
+    camera: { facing: 8 },
+  },
   // A partir de aquí, fuera de la vista inicial: zona de Madrid (varios km)
   placeholder(6, nearCenter(4000, 2500), { scale: 150 }),
   {
