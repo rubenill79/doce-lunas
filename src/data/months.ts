@@ -195,12 +195,34 @@ export const MONTHS: MonthEntry[] = [
     camera: { facing: 8 },
   },
   // A partir de aquí, fuera de la vista inicial: zona de Madrid (varios km)
-  placeholder(6, nearCenter(4000, 2500), { scale: 150 }),
+  // El usuario cambió el orden de los días: el 6 y el 8 se intercambiaron, y el 7 y el 12 también (4 nov 2026). Cada recuerdo se llevó
+  // consigo su sitio de places.json, así que aquí solo se han permutado las coordenadas de ejemplo, que places.json sobrescribe.
   {
-    ...placeholder(7, nearCenter(-12000, 8000), { url: 'models/busstop.glb', scale: 5 }),
+    ...placeholder(6, nearCenter(-6500, -3000), { url: 'models/cinema.glb', scale: 5 }),
+    // Recuerdo 6 (era el 8 antes de cambiar el orden), lo que contó el usuario: el 10 de febrero, el día de sus tres meses. Él
+    // trabajaba y ella estudiaba; ella se vino a un sitio cerca de su trabajo, se escaquearon para comer y él se fue de tarde libre
+    // con ella a ver «Avatar: Fuego y ceniza» (título en España; en Latinoamérica es «Fuego y Cenizas»), en 3D; le regaló unas flores. No dijo qué comieron, qué tal la peli ni cómo reaccionó ella al
+    // ramo, y el texto no lo inventa. Matiz que añadió el usuario: tuvo que volver un momento al trabajo para atender una llamada
+    // antes de irse. También le regaló unas rosas de Lego, pero ese regalo fue el 14 de febrero, San Valentín, no el día de los tres
+    // meses (el usuario pidió que se mencionara). Son de Claude: «que no era un día cualquiera», el cierre y el «sin planearlo».
+    // Modelo: una sala de cine vista desde la pantalla (scripts/build-cinema-glb.mjs): tres filas de butacas rojas, la pareja en la
+    // butaca doble de la primera con gafas de 3D y ella con un ramo de rosas de Lego. A escala 5 mide ~6,8 m de ancho. Mira a +Z:
+    // la cámara la ve de frente (`facing`), con el mismo rumbo que el resto de modelos con la pareja.
+    title: 'Tres meses y una tarde libre',
+    camera: { facing: 30 },
+    text: [
+      'El 10 de febrero hicimos tres meses, y lo celebramos con una tarde que no estaba en ningún plan.',
+      'Yo trabajaba y tú estudiabas, pero te viniste a un sitio cerca de mi trabajo y nos escaqueamos para comer juntos. Una comida robada a un día de diario, con las ganas de verte de siempre.',
+      'Y en vez de volver al trabajo, me fui de tarde libre contigo. Bueno, tuve que volver un momento para atender una llamada, pero luego sí, me fui. Nos fuimos a ver «Avatar: Fuego y ceniza», y además en 3D: los dos con las gafas puestas, en la oscuridad del cine, con una pantalla enorme delante y tú al lado.',
+      'Te regalé unas flores, porque no era un día cualquiera: eran nuestros tres meses. Las rosas de Lego vinieron unos días después, el 14, por San Valentín, pero también van en este recuerdo.',
+      'Me acuerdo de ese día como de una pequeña travesura que salió perfecta: sin planearlo, nos regalamos una tarde para nosotros dos. Tres meses, una peli y unas flores.',
+    ].join('\n\n'),
+  },
+  {
+    ...placeholder(7, nearCenter(-17000, -19000), { url: 'models/busstop.glb', scale: 5 }),
     camera: { facing: 30 },
   },
-  placeholder(8, nearCenter(-6500, -3000), { scale: 150 }),
+  placeholder(8, nearCenter(4000, 2500), { scale: 150 }),
   {
     ...placeholder(9, nearCenter(9000, -6000), { url: 'models/bench.glb', scale: 5 }),
     camera: { facing: 30 },
@@ -209,7 +231,7 @@ export const MONTHS: MonthEntry[] = [
   placeholder(10, [-5.9926, 37.3861], { scale: 150 }, ' · Sevilla'),
   placeholder(11, nearCenter(15000, 3000), { scale: 150 }),
   {
-    ...placeholder(12, nearCenter(-17000, -19000), { url: 'models/busstop.glb', scale: 5 }),
+    ...placeholder(12, nearCenter(-12000, 8000), { url: 'models/busstop.glb', scale: 5 }),
     camera: { facing: 30 },
   },
 ]

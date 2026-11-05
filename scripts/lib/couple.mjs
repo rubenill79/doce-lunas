@@ -8,6 +8,7 @@
 // unidades de salida): la parada las pone a tamaño real y sobre su banco.
 //
 // El aspecto de cada persona (pelo, piel, ropa) está en LOOK, justo antes de dibujarlas.
+// Con `glasses3d` los dos llevan unas gafas de 3D (montura negra rectangular, con las patillas hacia las orejas): las usa el cine.
 
 import { Mesh, mat } from './glb.mjs'
 
@@ -46,13 +47,14 @@ const HER = { cx: 0.11, torso: 0.31, head: 0.14, lean: 5, tilt: 24, longHair: tr
  * Dibuja la pareja y devuelve { meshes, materials } (en el mismo orden, una malla por material).
  * Las mallas van en orden fijo: piel de cada uno, ojos, pantalón, zapatillas, pelo de cada uno, ropa de cada uno, barba y oro.
  */
-export function drawCouple({ k = 1, offset } = {}) {
+export function drawCouple({ k = 1, offset, glasses3d = false } = {}) {
   const make = () => new Mesh(k, offset)
   const eyes = make()
   const pants = make()
   const shoes = make()
   const gold = make()
   const beard = make()
+  const specs = make()
   const skins = { izquierda: make(), derecha: make() }
   const hairs = { izquierda: make(), derecha: make() }
   const tops = { izquierda: make(), derecha: make() }
@@ -61,7 +63,7 @@ export function drawCouple({ k = 1, offset } = {}) {
    * Dibuja una persona sentada con el centro del cuerpo en x = cx.
    * `sleeves`: 'cortas' (manga corta, antebrazos al aire) o 'sin' (hombros y brazos al aire, como un top de tirantes).
    */
-  function sit(who, { cx, torso, head, lean, tilt, longHair, eyesClosed, armsAround, sleeves, hasBeard, brow, jewelry }) {
+  function sit(who, { cx, torso, head, lean, tilt, longHair, eyesClosed, armsAround, sleeves, hasBeard, brow, jewelry, glasses }) {
     const hair = hairs[who]
     const top = tops[who]
     const skin = skins[who]
@@ -116,6 +118,23 @@ export function drawCouple({ k = 1, offset } = {}) {
       hair.tiltedBox(cx + side * 0.032 - 0.017, cx + side * 0.032 + 0.017, browY, browY + brow, 0.06, 0.068, crown)
     }
 
+    // Gafas de 3D: un marco rectangular alrededor de cada ojo (delante de las cejas), puente y una patilla a cada lado de la cabeza
+    if (glasses) {
+      const top = eyeY + eyeH + 0.014
+      const bottom = eyeY - 0.016
+      const t = 0.007
+      for (const side of [-1, 1]) {
+        const ex = cx + side * 0.032
+        specs.tiltedBox(ex - 0.026, ex + 0.026, top - t, top, 0.07, 0.078, crown)
+        specs.tiltedBox(ex - 0.026, ex + 0.026, bottom, bottom + t, 0.07, 0.078, crown)
+        specs.tiltedBox(ex - 0.026, ex - 0.026 + t, bottom, top, 0.07, 0.078, crown)
+        specs.tiltedBox(ex + 0.026 - t, ex + 0.026, bottom, top, 0.07, 0.078, crown)
+        const [t0, t1] = side < 0 ? [cx - half - 0.013, cx - half - 0.004] : [cx + half + 0.004, cx + half + 0.013]
+        specs.tiltedBox(t0, t1, eyeY, eyeY + 0.01, 0, 0.078, crown) // patilla
+      }
+      specs.tiltedBox(cx - 0.008, cx + 0.008, eyeY + 0.005, eyeY + 0.014, 0.07, 0.078, crown) // puente
+    }
+
     // Barba corta: mandíbula y barbilla, y las patillas que suben por las mejillas
     if (hasBeard) {
       beard.tiltedBox(cx - half - 0.003, cx + half + 0.003, chinY - 0.002, chinY + head * 0.3, -0.02, 0.066, crown)
@@ -148,8 +167,8 @@ export function drawCouple({ k = 1, offset } = {}) {
     }
   }
 
-  sit('izquierda', HIM)
-  sit('derecha', HER)
+  sit('izquierda', { ...HIM, glasses: glasses3d })
+  sit('derecha', { ...HER, glasses: glasses3d })
   // El brazo de la persona de la izquierda pasa por detrás de ella (entre su espalda y el respaldo): manga, antebrazo, y la mano le cae sobre el hombro de fuera
   const hugY = SEAT + 0.005 + HIM.torso - 0.1
   const hugSleeveEnd = HIM.cx + 0.12
@@ -158,7 +177,7 @@ export function drawCouple({ k = 1, offset } = {}) {
   skins.izquierda.box(HER.cx + 0.1, HER.cx + 0.165, hugY, hugY + 0.055, -0.14, -0.045)
 
   return {
-    meshes: [skins.izquierda, skins.derecha, eyes, pants, shoes, hairs.izquierda, hairs.derecha, tops.izquierda, tops.derecha, beard, gold],
+    meshes: [skins.izquierda, skins.derecha, eyes, pants, shoes, hairs.izquierda, hairs.derecha, tops.izquierda, tops.derecha, beard, gold, ...(glasses3d ? [specs] : [])],
     materials: [
       mat('piel-izquierda', LOOK.izquierda.piel, 0.75),
       mat('piel-derecha', LOOK.derecha.piel, 0.75),
@@ -171,6 +190,7 @@ export function drawCouple({ k = 1, offset } = {}) {
       mat('ropa-derecha', LOOK.derecha.ropa, 0.85),
       mat('barba', LOOK.izquierda.barba, 0.95),
       mat('oro', LOOK.oro, 0.35),
+      ...(glasses3d ? [mat('gafas-3d', [0.05, 0.05, 0.06], 0.35)] : []),
     ],
   }
 }
