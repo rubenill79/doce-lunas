@@ -231,7 +231,7 @@ export const MONTHS: MonthEntry[] = [
     // «hasta entendernos», «juntos pesaba menos», la reflexión de que aquí ha cabido todo y el agradecimiento final.
     title: 'El banco de las cosas importantes',
     text: [
-      'Este es el banco al que siempre hemos venido a hablar de las cosas importantes, y también a todo lo demás: es un sitio muy completo.',
+      'Este es el banco al que siempre hemos venido a hablar de las cosas importantes.',
       'Cuando había algo del otro que no entendíamos y uno de los dos estaba molesto, veníamos aquí. Cuando teníamos algo importante que discutir o que contar, también. Nos sentábamos a hablarlo, cara a cara, hasta entendernos.',
       'Y a veces veníamos porque teníamos miedo. Cuando amas así sientes cosas que nunca imaginaste, y eso asusta. Aquí pudimos decirlo en voz alta, y juntos pesaba menos.',
       'Aquí también hemos llorado. Nos hemos abrazado y nos hemos secado las lágrimas un montón de veces.',
