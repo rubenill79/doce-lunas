@@ -93,7 +93,7 @@ function placeholder(
 // uno va en Sevilla (~417 km de Algete) y el resto por la zona de Madrid.
 // Los primeros están cerca del centro para poder probarlos sin salir de la vista inicial.
 export const MONTHS: MonthEntry[] = [
-  // Recuerdos 1, 2 y 9: un banco con la pareja sentada (scripts/build-bench-glb.mjs). Mide ~1,1 de largo, así que a escala 5
+  // Recuerdos 1, 2 y 7: un banco con la pareja sentada (scripts/build-bench-glb.mjs). Mide ~1,1 de largo, así que a escala 5
   // (la de places.json) son unos 6 m. Va pegado al suelo: sin elevación. La cámara los mira de frente (`facing`): con el
   // rumbo estándar, según como esté girado cada banco, se ven de espaldas y el respaldo tapa a la pareja.
   // Con la posición de places.json, a la inclinación habitual (62°) un edificio de delante tapa el banco del 1
@@ -146,7 +146,7 @@ export const MONTHS: MonthEntry[] = [
       'Gracias por llenar este cuarto de tanto. Aquí siempre tendrás tu sitio.',
     ].join('\n\n'),
   },
-  // Recuerdos 4, 7 y 12: una parada de autobús (scripts/build-busstop-glb.mjs). Marquesina con banco y poste, dibujada a 1/5:
+  // Recuerdos 4, 9 y 12: una parada de autobús (scripts/build-busstop-glb.mjs). Marquesina con banco y poste, dibujada a 1/5:
   // a escala 5 mide lo real (5,2 m de ancho con el poste, 2,3 de fondo y 3,1 de alto). Su origen es el centro de la marquesina, en el
   // suelo; el frente abierto mira al sur con giro 0 y el poste queda a la derecha viéndola de frente. La pareja está sentada en el
   // banco, al fondo y con los cristales opacos: la cámara la mira de frente (`facing`, como en los bancos) o no se vería a nadie.
@@ -195,8 +195,9 @@ export const MONTHS: MonthEntry[] = [
     camera: { facing: 8 },
   },
   // A partir de aquí, fuera de la vista inicial: zona de Madrid (varios km)
-  // El usuario cambió el orden de los días: el 6 y el 8 se intercambiaron, y el 7 y el 12 también (4 nov 2026). Cada recuerdo se llevó
-  // consigo su sitio de places.json, así que aquí solo se han permutado las coordenadas de ejemplo, que places.json sobrescribe.
+  // El usuario cambió el orden de los días: el 6 y el 8 se intercambiaron, y el 7 y el 12 también (4 nov 2026), y luego el 7 y el 9
+  // (6 nov 2026). Cada recuerdo se llevó consigo su sitio de places.json, así que aquí solo se han permutado las coordenadas de ejemplo
+  // y el modelo, que places.json sobrescribe.
   {
     ...placeholder(6, nearCenter(-6500, -3000), { url: 'models/cinema.glb', scale: 5 }),
     // Recuerdo 6 (era el 8 antes de cambiar el orden), lo que contó el usuario: el 10 de febrero, el día de sus tres meses. Él
@@ -219,12 +220,30 @@ export const MONTHS: MonthEntry[] = [
     ].join('\n\n'),
   },
   {
-    ...placeholder(7, nearCenter(-17000, -19000), { url: 'models/busstop.glb', scale: 5 }),
+    ...placeholder(7, nearCenter(9000, -6000), { url: 'models/bench.glb', scale: 5 }),
+    // Recuerdo 7 (era el 9 antes de cambiar el orden), lo que contó el usuario: un banco al que siempre han ido a hablar las cosas
+    // importantes: cuando no entendían algo y el otro estaba molesto, cuando tenían algo importante que discutir o que contar, y cuando
+    // estaban asustados, porque amar así hace sentir cosas que nunca imaginaron y eso asusta. Después añadió que allí también han
+    // llorado, se han abrazado y se han secado las lágrimas un montón de veces, y que en estos bancos (así, en plural) han pasado
+    // muchas tardes riendo, merendando, viendo el atardecer, jugando al Dual (confirmó que se escribe así) y jugando al baloncesto en
+    // las canchas de al lado, no solo en los momentos difíciles; y que es «un lugar muy completo» (de ahí que el texto estructure el
+    // recuerdo como un sitio donde cabe todo). No dijo qué banco es ni qué se dijeron allí, y el texto no lo inventa. Son de Claude:
+    // «hasta entendernos», «juntos pesaba menos», la reflexión de que aquí ha cabido todo y el agradecimiento final.
+    title: 'El banco de las cosas importantes',
+    text: [
+      'Este es el banco al que siempre hemos venido a hablar de las cosas importantes, y también a todo lo demás: es un sitio muy completo.',
+      'Cuando había algo del otro que no entendíamos y uno de los dos estaba molesto, veníamos aquí. Cuando teníamos algo importante que discutir o que contar, también. Nos sentábamos a hablarlo, cara a cara, hasta entendernos.',
+      'Y a veces veníamos porque teníamos miedo. Cuando amas así sientes cosas que nunca imaginaste, y eso asusta. Aquí pudimos decirlo en voz alta, y juntos pesaba menos.',
+      'Aquí también hemos llorado. Nos hemos abrazado y nos hemos secado las lágrimas un montón de veces.',
+      'Pero no todo han sido momentos difíciles. En estos bancos también hemos pasado muchas tardes riendo, merendando, jugando al Dual y viendo el atardecer. Y en las canchas de al lado hemos jugado al baloncesto.',
+      'Por eso este sitio es tan nuestro: aquí ha cabido todo, lo difícil y lo bonito, y sabemos sentarnos juntos a las dos cosas.',
+      'Gracias por sentarte conmigo aquí, tanto para llorar como para reír.',
+    ].join('\n\n'),
     camera: { facing: 30 },
   },
   placeholder(8, nearCenter(4000, 2500), { scale: 150 }),
   {
-    ...placeholder(9, nearCenter(9000, -6000), { url: 'models/bench.glb', scale: 5 }),
+    ...placeholder(9, nearCenter(-17000, -19000), { url: 'models/busstop.glb', scale: 5 }),
     camera: { facing: 30 },
   },
   // El de Sevilla es el 10 (activa el viaje en tren, ver journeys.ts)
