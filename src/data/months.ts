@@ -241,7 +241,28 @@ export const MONTHS: MonthEntry[] = [
     ].join('\n\n'),
     camera: { facing: 30 },
   },
-  placeholder(8, nearCenter(4000, 2500), { scale: 150 }),
+  {
+    ...placeholder(8, nearCenter(4000, 2500), { url: 'models/photographer.glb', scale: 5 }),
+    // Recuerdo 8 (era el 6 antes de cambiar el orden), lo que contó el usuario: un día que quedaron para ir al Retiro. Primero fueron
+    // al centro comercial La Vaguada, donde «me regaló unos legos» (así lo escribió: se ha entendido que se los regaló ELLA a él; SIN
+    // confirmar) y comieron allí. Por la tarde, en el Retiro, se hicieron un montón de fotos, y cerca del Palacio de Cristal les
+    // hicieron «la típica foto que te hacen sin saberlo» mientras se daban un beso, y luego te la imprimen para ver tu reacción. No
+    // dijo si compraron la foto ni cómo reaccionaron, y el texto no lo inventa. Son de Claude: el título, «ese beso que nos pillaron sin
+    // darnos cuenta» y el aparte de que le hace gracia que un desconocido captara justo ese momento.
+    // Modelo (opción 2 de las tres que se propusieron, elegida por el usuario; luego pidió que fueran de pie y que no hubiera nada más que
+    // la cámara): scripts/build-photographer-glb.mjs. La pareja de pie, abrazada y besándose (de perfil: él a la izquierda, ella a la derecha,
+    // los dos igual de altos: el usuario dijo que ella es igual de alta que él) y, delante a la izquierda, la cámara del fotógrafo en un trípode. Sin suelo ni más objetos. Dibujado en metros y a 3/5: a
+    // escala 5 sale 3 veces mayor que lo real (como los bancos): él mide ~5,4 m. Se ve de perfil desde +Z.
+    title: 'La foto que no vimos venir',
+    text: [
+      'Aquel día quedamos para ir al Retiro, y nos hicieron una foto que no vimos venir.',
+      'Antes pasamos por el centro comercial La Vaguada. Allí me regalaste unos Legos y comimos.',
+      'Por la tarde estuvimos en el Retiro, haciéndonos un montón de fotos. Pero hubo una foto que no nos hicimos nosotros.',
+      'Cerca del Palacio de Cristal nos hicieron la típica foto que te hacen sin que lo sepas, justo mientras nos dábamos un beso, y luego te la imprimen para ver cómo reaccionas.',
+      'Me hace gracia que un desconocido captara justo ese momento: un beso en medio de un día de Legos, comida y fotos.',
+      'Gracias por ese día, por todas las fotos y por ese beso que nos pillaron sin darnos cuenta.',
+    ].join('\n\n'),
+  },
   {
     ...placeholder(9, nearCenter(-17000, -19000), { url: 'models/busstop.glb', scale: 5 }),
     camera: { facing: 30 },

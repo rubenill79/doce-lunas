@@ -24,7 +24,7 @@ export const SEAT_BACK = -0.12
 // Cada persona se dibuja con cajas: piernas y zapatillas fijas, y tronco, brazos y cabeza que giran (inclinación).
 // `lean` inclina el tronco desde la cadera y `tilt` la cabeza desde el cuello, en grados hacia -X (hacia la persona de la izquierda).
 // El aspecto sale de una foto de los dos; en ella no se ven el pantalón ni las zapatillas, así que esos colores son inventados.
-const LOOK = {
+export const LOOK = {
   ojos: [0.1, 0.07, 0.07],
   pantalon: [0.17, 0.2, 0.3], // inventado
   zapatillas: [0.93, 0.92, 0.88], // inventado
