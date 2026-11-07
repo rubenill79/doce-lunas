@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useCalendarStore } from '@/stores/calendar'
 import { useNavigationStore } from '@/stores/navigation'
 import { usePlacesStore } from '@/stores/places'
@@ -67,6 +67,27 @@ function onClickCapture(event: MouseEvent): void {
 }
 
 onUnmounted(endDrag)
+
+/** El recuerdo de hoy: el último cuya fecha ya ha llegado (antes del primer día no hay ninguno). Sale por fecha también en el preview. */
+const currentId = computed(() => {
+  const arrived = places.months.filter((m) => m.date <= calendar.today)
+  return arrived.length ? Math.max(...arrived.map((m) => m.id)) : null
+})
+
+/** Desplaza la barra para dejar el recuerdo `id` en el centro; en los extremos (los primeros y los últimos días) se queda lo más cerca que permite el desplazamiento. */
+function centerOn(id: number | null, behavior: ScrollBehavior): void {
+  const el = strip.value
+  const button = id === null ? null : el?.querySelector<HTMLElement>(`[data-month="${id}"]`)
+  if (!el || !button) return
+  const bar = el.getBoundingClientRect()
+  const circle = button.getBoundingClientRect()
+  el.scrollBy({ left: circle.left + circle.width / 2 - (bar.left + bar.width / 2), behavior })
+}
+
+// Al aparecer la barra (al abrir la web y cada vez que vuelve tras una hoja o un viaje) queda centrado el día de hoy, o el recuerdo abierto si lo hay
+onMounted(() => centerOn(calendar.activeId ?? currentId.value, 'auto'))
+// Y si la pestaña sigue abierta al cambiar de día, la barra pasa sola al nuevo día
+watch(currentId, (id) => centerOn(id, 'smooth'))
 
 // La barra se desplaza sola para que el recuerdo abierto quede a la vista
 watch(
