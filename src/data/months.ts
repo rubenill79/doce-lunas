@@ -264,8 +264,31 @@ export const MONTHS: MonthEntry[] = [
     ].join('\n\n'),
   },
   {
-    ...placeholder(9, nearCenter(-17000, -19000), { url: 'models/busstop.glb', scale: 5 }),
-    camera: { facing: 30 },
+    ...placeholder(9, nearCenter(-17000, -19000), { url: 'models/hotel-room.glb', scale: 5 }),
+    // Recuerdo 9 (era el 7 antes de cambiar el orden), lo que contó el usuario: es el hotel que cogieron para dormir allí por San Valentín
+    // (puso él el pin en el hotel). Comieron en el McDonald's unos nuggets que les sentaron fatal y se tiraron muchos pedos; pasaron toda
+    // la tarde en la habitación, se ducharon y se fueron a cenar; a él le dio la alergia y encontraron una farmacia 24 h de milagro;
+    // cenaron superbién en un VIPS y volvieron de noche al hotel a dormir. Por la mañana se confiaron con el check-out y llegaron 3
+    // minutos antes de la hora. Se dieron muchos besitos y se regalaron muchas cositas (no dijo cuándo ni qué). No dijo si fue la noche
+    // del 14. Son de Claude: el título, «Romanticismo puro» (la broma), «nuestro primer San Valentín» (seguro: el texto del 6 dice que
+    // hicieron tres meses el 10 de febrero), «Entonces me dio la alergia» (el orden «nos duchamos, salimos a cenar, me dio la alergia»
+    // es suyo; el «entonces» no) y el cierre («nada salió como en las películas…»).
+    // Modelo (opción «habitación de hotel abierta», elegida por el usuario): scripts/build-hotel-glb.mjs. Una habitación sin techo y abierta
+    // por delante (como el 3, pero sin techo para que la cámara inclinada vea la cama), con la cama de matrimonio, la pareja dormida y
+    // abrazada, mesillas con lámpara, una ventana de noche y un corazón luminoso sobre el cabecero (el corazón y la rosa son de Claude, para
+    // San Valentín). Mide 3,4 × 3,2 m a escala 5; el frente abierto mira a +Z y la cámara lo ve de frente (`facing`), como el 3.
+    title: 'La noche de San Valentín',
+    camera: { zoom: 21.7, pitch: 45, facing: 10 },
+    text: [
+      'Este es el hotel que cogimos para dormir juntos por San Valentín. Era nuestro primer San Valentín.',
+      'Empezamos comiendo en el McDonald’s, y los nuggets nos sentaron fatal. Nos tiramos muchos pedos. Romanticismo puro.',
+      'Luego nos pasamos la tarde entera en la habitación, nos duchamos y nos fuimos a cenar.',
+      'Entonces me dio la alergia, y encontramos una farmacia 24 horas de milagro.',
+      'Y al final cenamos superbién en un VIPS, y volvimos de noche al hotel a dormir.',
+      'Por la mañana nos confiamos con el check-out y llegamos a falta de solo tres minutos.',
+      'Y entre una cosa y otra, muchos besitos y muchas cositas que nos regalamos.',
+      'Nada salió como en las películas, y aun así no lo cambiaría por nada. Gracias por una noche tan nuestra.',
+    ].join('\n\n'),
   },
   // El de Sevilla es el 10 (activa el viaje en tren, ver journeys.ts)
   placeholder(10, [-5.9926, 37.3861], { scale: 150 }, ' · Sevilla'),
