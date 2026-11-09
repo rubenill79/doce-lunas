@@ -364,9 +364,9 @@ export const MONTHS: MonthEntry[] = [
       ].join('\n'),
     },
     // Recorrido en cámara por lo más turístico de Sevilla (idea del usuario: «un tour por las zonas más turísticas que visitamos mientras se ve
-    // el mensaje»; luego pidió «mete más monumentos»). SIN CONFIRMAR cuáles visitaron de verdad: están los más típicos, en un orden que no hace
-    // saltos largos, y el usuario quita/añade/reordena. Coordenadas aproximadas; el rumbo es hacia donde mira la cámara. Ver map/tour.ts y los
-    // TOUR_* de config.ts.
+    // el mensaje»; luego pidió «mete más monumentos»). Los más típicos, en un orden que no hace saltos largos; el usuario pidió quitar la plaza
+    // de toros (no la pudieron visitar), cambiar Triana por el puente de las Delicias y añadir el centro comercial Torre Sevilla. El resto sigue
+    // SIN CONFIRMAR si lo visitaron. Coordenadas aproximadas; el rumbo es hacia donde mira la cámara. Ver map/tour.ts y los TOUR_* de config.ts.
     tour: [
       { name: 'Las Setas', coords: [-5.9916, 37.3933], zoom: 17.4, bearing: 180 },
       { name: 'Catedral y Giralda', coords: [-5.993, 37.386], zoom: 17.5, bearing: 60 },
@@ -377,10 +377,10 @@ export const MONTHS: MonthEntry[] = [
       { name: 'Universidad (antigua Fábrica de Tabacos)', coords: [-5.9893, 37.3799], zoom: 17.5, bearing: 330 },
       { name: 'Plaza de España', coords: [-5.9869, 37.3772], zoom: 17.2, bearing: 300 },
       { name: 'Parque de María Luisa', coords: [-5.9872, 37.3728], zoom: 17.2, bearing: 90 },
+      // El puente levadizo del sur, sobre el río (coordenadas de OpenStreetMap)
+      { name: 'Puente de las Delicias', coords: [-5.9924, 37.3676], zoom: 17.2, bearing: 20 },
       { name: 'Torre del Oro', coords: [-5.9965, 37.3824], zoom: 18, bearing: 330 },
-      { name: 'Plaza de Toros de la Maestranza', coords: [-5.998, 37.3862], zoom: 17.8, bearing: 240 },
-      // Mirando al oeste desde la orilla de Sevilla: el puente de Triana de primer plano y las casas de la calle Betis detrás
-      { name: 'Triana', coords: [-6.002, 37.3847], zoom: 17.5, bearing: 290 },
+      { name: 'Centro comercial Torre Sevilla', coords: [-6.0095, 37.3923], zoom: 17.3, bearing: 160 },
     ],
   },
   placeholder(11, nearCenter(15000, 3000), { scale: 150 }),
