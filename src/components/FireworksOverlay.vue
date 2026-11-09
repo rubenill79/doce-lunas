@@ -5,6 +5,7 @@ import { Fireworks } from '@/effects/fireworks'
 import { mapRef } from '@/map/mapInstance'
 import { useCalendarStore } from '@/stores/calendar'
 import { usePlacesStore } from '@/stores/places'
+import { useTourStore } from '@/stores/tour'
 
 // Fuegos artificiales al llegar la cámara a un recuerdo. El recuerdo activo (`calendar.activeId`) se fija justo al
 // terminar el vuelo, así que basta con vigilarlo. Estallan alrededor del sitio donde ha quedado el modelo, en la parte
@@ -15,6 +16,7 @@ const START_DELAY_MS = 250
 
 const calendar = useCalendarStore()
 const places = usePlacesStore()
+const tour = useTourStore()
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -49,6 +51,18 @@ watch(
     show?.cancel() // otro recuerdo o cerrar la hoja corta el espectáculo
     if (id === null || !calendar.isUnlocked(id) || reducedMotion.matches) return
     timer = window.setTimeout(() => celebrate(id), START_DELAY_MS)
+  },
+)
+
+// Al acabar el recorrido de un recuerdo (p. ej. el de Sevilla), con la cámara de vuelta en su modelo, otra ronda de fuegos para cerrarlo
+watch(
+  () => tour.ended,
+  () => {
+    const id = calendar.activeId
+    if (id === null || !calendar.isUnlocked(id) || reducedMotion.matches) return
+    window.clearTimeout(timer)
+    show?.cancel()
+    celebrate(id)
   },
 )
 

@@ -6,6 +6,7 @@ import LockedOverlay from '@/components/LockedOverlay.vue'
 import MapView from '@/components/MapView.vue'
 import MonthPanel from '@/components/MonthPanel.vue'
 import StationPrompt from '@/components/StationPrompt.vue'
+import TourBanner from '@/components/TourBanner.vue'
 import { useCalendarStore } from '@/stores/calendar'
 import { useJourneyStore } from '@/stores/journey'
 import { useNavigationStore } from '@/stores/navigation'
@@ -44,6 +45,8 @@ onUnmounted(() => document.removeEventListener('visibilitychange', onVisibilityC
   </div>
 
   <MonthPanel />
+  <!-- Recorrido en cámara de un recuerdo: arriba, porque abajo va la hoja con el texto -->
+  <TourBanner />
 </template>
 
 <style scoped>

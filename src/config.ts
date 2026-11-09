@@ -1,7 +1,7 @@
 // PLACEHOLDER: todos los valores de este fichero son de ejemplo hasta que
 // se aporten los reales (fecha de inicio, centro del mapa, paleta...).
 
-/** Día 1 del calendario (ISO, hora local). El aniversario es el día 12. */
+/** Día 1 del calendario (ISO, hora local). El aniversario de la relación es el 10 de noviembre (el día 10 del calendario, el recuerdo de Sevilla). */
 export const START_DATE = '2026-11-01'
 
 /** [lng, lat]. PLACEHOLDER: centro aproximado de Algete (Madrid); falta el punto exacto. */
@@ -61,6 +61,20 @@ export const JOURNEY_ZOOM = 9.2
 export const JOURNEY_PITCH = 50
 /** Largo de TODO el tren (de un morro al otro) en pantalla (px CSS) durante el viaje, para que se vea igual desde cualquier zoom. */
 export const TRAIN_SCREEN_PX = 220
+
+/**
+ * Recorrido en cámara por los sitios de un recuerdo (map/tour.ts; por ahora solo el de Sevilla, ver `tour` en data/months.ts). Arranca
+ * TOUR_START_DELAY_MS después de abrir el recuerdo, para que se vea el modelo y salgan los fuegos. Cada parada es un vuelo (de TOUR_FLY_MIN_MS
+ * a TOUR_FLY_MAX_MS, según la distancia) y una pausa de TOUR_DWELL_MS en la que la cámara gira despacio TOUR_ORBIT_DEG grados. Zoom e
+ * inclinación son los de una parada que no diga otros.
+ */
+export const TOUR_START_DELAY_MS = 5500
+export const TOUR_FLY_MIN_MS = 3500
+export const TOUR_FLY_MAX_MS = 7000
+export const TOUR_DWELL_MS = 4500
+export const TOUR_ORBIT_DEG = 30
+export const TOUR_ZOOM = 17.2
+export const TOUR_PITCH = 60
 
 /** Cámara al abrir un recuerdo. La hoja inferior tapa parte del mapa: se reserva ese alto para que el modelo quede visible. */
 export const MONTH_FOCUS_ZOOM = 16.9

@@ -1,6 +1,7 @@
 import type { ExpressionSpecification, Map as MapboxMap } from 'mapbox-gl'
 import { JOURNEY_DURATION_S, JOURNEY_PITCH, JOURNEY_ZOOM, MAP_PITCH, MAP_ZOOM } from '@/config'
 import type { LngLat } from '@/data/months'
+import { lockInteraction } from './interaction'
 import { easeInOutSine, headingAt, lerp, lerpAngle, pointAt, smoothstep } from './routeMath'
 import type { Route } from './routeMath'
 import { createTrain } from './train'
@@ -21,17 +22,6 @@ const HEADING_WINDOW_M = 5000
 /** Constante de tiempo del suavizado del rumbo de la cámara (segundos). */
 const BEARING_TAU_S = 0.8
 
-const INTERACTION_HANDLERS = [
-  'scrollZoom',
-  'boxZoom',
-  'dragRotate',
-  'dragPan',
-  'keyboard',
-  'doubleClickZoom',
-  'touchZoomRotate',
-  'touchPitch',
-] as const
-
 export interface JourneyOptions {
   /** Duración total en segundos (por defecto, JOURNEY_DURATION_S). */
   duration?: number
@@ -46,15 +36,6 @@ export interface JourneyHandle {
 }
 
 const clamp01 = (t: number): number => Math.min(Math.max(t, 0), 1)
-
-/** Desactiva los gestos durante el viaje y devuelve una función que deja cada uno como estaba. */
-function lockInteraction(map: MapboxMap): () => void {
-  const wasEnabled = INTERACTION_HANDLERS.filter((name) => map[name].isEnabled())
-  for (const name of wasEnabled) map[name].disable()
-  return () => {
-    for (const name of wasEnabled) map[name].enable()
-  }
-}
 
 function addJourneyLayers(map: MapboxMap, route: Route): void {
   map.addSource(ROUTE_SOURCE, {

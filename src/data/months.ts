@@ -15,6 +15,19 @@ export interface ModelSpec {
   elevation?: number
 }
 
+/** Una parada del recorrido en cámara de un recuerdo (ver map/tour.ts y los TOUR_* de config.ts). */
+export interface TourStop {
+  /** Nombre que sale en pantalla mientras la cámara está allí */
+  name: string
+  /** [lng, lat] del sitio que se mira */
+  coords: LngLat
+  /** Lo que falte sale de los TOUR_* de config.ts */
+  zoom?: number
+  pitch?: number
+  /** Rumbo al llegar (0 = mirando al norte); durante la pausa la cámara gira TOUR_ORBIT_DEG grados más */
+  bearing?: number
+}
+
 /** Un recuerdo del calendario. Único sitio donde se edita el contenido de la web. */
 export interface MonthEntry {
   /** 1..12 */
@@ -32,6 +45,13 @@ export interface MonthEntry {
    * de desvío para verlo en tres cuartos; `bearing` fija el rumbo a mano y manda sobre `facing`.
    */
   camera?: { zoom?: number; pitch?: number; bearing?: number; facing?: number }
+  /**
+   * Recorrido opcional: unos segundos después de abrir el recuerdo, la cámara visita estos sitios por orden mientras se lee el
+   * texto (con un botón para saltarlo) y al acabar vuelve al modelo. La hoja tiene un botón para repetirlo.
+   */
+  tour?: TourStop[]
+  /** Poema opcional: se enseña en la hoja, después del texto, con su título (los versos se separan con saltos de línea; una línea vacía separa estrofas). */
+  poem?: { title: string; lines: string }
 }
 
 /**
@@ -290,8 +310,79 @@ export const MONTHS: MonthEntry[] = [
       'Nada salió como en las películas, y aun así no lo cambiaría por nada. Gracias por una noche tan nuestra.',
     ].join('\n\n'),
   },
-  // El de Sevilla es el 10 (activa el viaje en tren, ver journeys.ts)
-  placeholder(10, [-5.9926, 37.3861], { scale: 150 }, ' · Sevilla'),
+  // El de Sevilla es el 10 (activa el viaje en tren, ver journeys.ts). El pin (places.json) está en el apartamento donde se quedaron varios días.
+  // Modelo (opción «el portal con las maletas y los billetes de tren», elegida por el usuario): scripts/build-portal-glb.mjs. Una fachada
+  // sevillana inventada (no es la del apartamento real) con la pareja delante, de frente, recién llegada, con sus dos maletas y ella levantando
+  // los billetes. Dibujado en metros y a 2/5: a escala 5 sale el doble de grande que lo real (la pareja mide 3,6 m). La fachada mira a +Z.
+  // Lo único que contó el usuario del viaje (texto aún sin escribir): en el tren vieron una serie y películas.
+  {
+    ...placeholder(10, [-5.9926, 37.3861], { url: 'models/portal.glb', scale: 5 }, ' · Sevilla'),
+    // Título: lo dio el usuario («me lo ha dado mi novia»), tal cual
+    title: 'El principio de una vida juntos',
+    camera: { zoom: 20, pitch: 50, facing: 20 },
+    // Texto, lo que contó el usuario: fueron varios días; en el tren vieron una serie y películas; el viaje fue «el principio de una vida
+    // juntos»: planificar, convivir, ponerse de acuerdo, aprender a decirse cómo quieren hacer las cosas, tener responsabilidades, pero también
+    // todo lo bonito (comer, cenar, pasear, disfrutar, conocer, curiosear, hablar, mirarse y ver al amor de su vida). El 10 de noviembre hacen
+    // el año (es el día en que se abre este recuerdo). Son de Claude la redacción, el cierre y el poema (nada de lo que dicen son hechos nuevos).
+    text: [
+      'Fueron varios días en Sevilla, y para mí fueron mucho más que un viaje: fueron el principio de una vida juntos.',
+      'Hubo que planificarlo todo, ponernos de acuerdo, aprender a decirnos cómo queremos hacer las cosas y a escuchar cómo las quieres tú. Convivir, repartirnos las responsabilidades, entendernos.',
+      'En el tren vimos una serie y películas, y desde el apartamento nos pusimos a recorrer Sevilla.',
+      'Y entre una cosa y otra, todo lo bonito de un viaje: comer, cenar, pasear, disfrutar, conocer sitios, curiosear, hablar y hablar.',
+      'Y en medio de todo eso, mirarte y ver al amor de mi vida.',
+      'Este 10 de noviembre hacemos un año. Y si esto es solo el principio, no puedo esperar a lo que viene.',
+    ].join('\n\n'),
+    poem: {
+      title: '10 de noviembre · Un año juntos',
+      lines: [
+        'Antes del viaje, un plan;',
+        'y en el plan, tú y yo aprendiendo',
+        'a ponernos de acuerdo,',
+        'a decir «así lo quiero»',
+        'y a escuchar cómo lo quieres tú.',
+        '',
+        'Una casa prestada, las llaves,',
+        'las horas, las pequeñas responsabilidades',
+        'que también son una forma de querernos.',
+        '',
+        'Y luego todo lo demás:',
+        'la mesa puesta, las calles que se alargan,',
+        'la curiosidad en los ojos',
+        'y una conversación que nunca se acaba.',
+        '',
+        'En el tren, una serie y unas películas,',
+        'y tú al lado, que ya era el mejor destino.',
+        '',
+        'Y entre monumento y monumento',
+        'levanto la vista, te miro',
+        'y ahí está, sin ruido ni aviso:',
+        'el amor de mi vida.',
+        '',
+        'Hoy hacemos un año.',
+        'Y si esto es solo el principio,',
+        'que sea el más largo del mundo.',
+      ].join('\n'),
+    },
+    // Recorrido en cámara por lo más turístico de Sevilla (idea del usuario: «un tour por las zonas más turísticas que visitamos mientras se ve
+    // el mensaje»; luego pidió «mete más monumentos»). SIN CONFIRMAR cuáles visitaron de verdad: están los más típicos, en un orden que no hace
+    // saltos largos, y el usuario quita/añade/reordena. Coordenadas aproximadas; el rumbo es hacia donde mira la cámara. Ver map/tour.ts y los
+    // TOUR_* de config.ts.
+    tour: [
+      { name: 'Las Setas', coords: [-5.9916, 37.3933], zoom: 17.4, bearing: 180 },
+      { name: 'Catedral y Giralda', coords: [-5.993, 37.386], zoom: 17.5, bearing: 60 },
+      { name: 'Barrio de Santa Cruz', coords: [-5.9886, 37.3862], zoom: 17.8, bearing: 120 },
+      { name: 'Real Alcázar', coords: [-5.9905, 37.3836], zoom: 17.5, bearing: 200 },
+      // Desde el sur mirando al norte: el Archivo delante y la Giralda detrás
+      { name: 'Archivo de Indias', coords: [-5.993, 37.3842], zoom: 17.8, bearing: 0 },
+      { name: 'Universidad (antigua Fábrica de Tabacos)', coords: [-5.9893, 37.3799], zoom: 17.5, bearing: 330 },
+      { name: 'Plaza de España', coords: [-5.9869, 37.3772], zoom: 17.2, bearing: 300 },
+      { name: 'Parque de María Luisa', coords: [-5.9872, 37.3728], zoom: 17.2, bearing: 90 },
+      { name: 'Torre del Oro', coords: [-5.9965, 37.3824], zoom: 18, bearing: 330 },
+      { name: 'Plaza de Toros de la Maestranza', coords: [-5.998, 37.3862], zoom: 17.8, bearing: 240 },
+      // Mirando al oeste desde la orilla de Sevilla: el puente de Triana de primer plano y las casas de la calle Betis detrás
+      { name: 'Triana', coords: [-6.002, 37.3847], zoom: 17.5, bearing: 290 },
+    ],
+  },
   placeholder(11, nearCenter(15000, 3000), { scale: 150 }),
   {
     ...placeholder(12, nearCenter(-12000, 8000), { url: 'models/busstop.glb', scale: 5 }),

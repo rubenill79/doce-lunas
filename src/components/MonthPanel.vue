@@ -5,6 +5,7 @@ import type { MonthEntry } from '@/data/months'
 import { formatDay } from '@/format'
 import { useCalendarStore } from '@/stores/calendar'
 import { useNavigationStore } from '@/stores/navigation'
+import { useTourStore } from '@/stores/tour'
 
 // Hoja inferior con el recuerdo del mes. Tiene tres posiciones: cerrada, a media altura (el mapa
 // sigue visible encima, con el modelo del mes) y ampliada. Se arrastra desde la cabecera o se
@@ -30,6 +31,7 @@ const PRELOAD_DELAY_MS = 4000
 
 const calendar = useCalendarStore()
 const navigation = useNavigationStore()
+const tour = useTourStore()
 
 /** Mes que se muestra. Se conserva mientras la hoja baja para cerrarse, para que no se vacíe a mitad de animación. */
 const shown = ref<MonthEntry | null>(null)
@@ -147,6 +149,18 @@ onUnmounted(() => {
         <small>Recuerdo {{ shown.id }} · {{ formatDay(shown.date) }}</small>
         <h2>{{ shown.title }}</h2>
       </template>
+      <!-- Recuerdos con recorrido en cámara: para repetirlo cuando ya ha acabado o se ha saltado -->
+      <button
+        v-if="shown?.tour?.length && tour.status === 'idle'"
+        type="button"
+        class="round replay"
+        aria-label="Ver el recorrido otra vez"
+        data-testid="tour-replay"
+        @pointerdown.stop
+        @click="tour.start(shown.id)"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" /></svg>
+      </button>
       <button
         type="button"
         class="round expand"
@@ -166,6 +180,10 @@ onUnmounted(() => {
 
     <div v-if="shown" class="body" :class="{ scrollable: state === 'full' }">
       <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+      <figure v-if="shown.poem" class="poem" data-testid="poem">
+        <figcaption>{{ shown.poem.title }}</figcaption>
+        <p>{{ shown.poem.lines }}</p>
+      </figure>
       <div v-if="shown.photos.length" class="photos">
         <img v-for="src in shown.photos" :key="src" :src="src" alt="" loading="lazy" decoding="async" />
       </div>
@@ -286,6 +304,10 @@ h2 {
   right: 3.6rem;
 }
 
+.replay {
+  right: 6.3rem;
+}
+
 .expand svg {
   transition: transform 0.3s ease;
 }
@@ -324,6 +346,32 @@ h2 {
 .body p:first-child {
   font-size: 1.06rem;
   color: #fff;
+}
+
+/* El poema: con una raya dorada a la izquierda, en cursiva y con los versos tal cual (saltos de línea) */
+.poem {
+  margin: 1.6rem 0 1.2rem;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 2px solid #ffd36b;
+}
+
+.poem figcaption {
+  margin-bottom: 0.8rem;
+  color: #ffd36b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.body .poem p {
+  margin: 0;
+  color: #fff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.08rem;
+  font-style: italic;
+  line-height: 1.75;
+  white-space: pre-line;
 }
 
 .photos {
