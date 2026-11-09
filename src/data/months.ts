@@ -375,6 +375,9 @@ export const MONTHS: MonthEntry[] = [
       // Desde el sur mirando al norte: el Archivo delante y la Giralda detrás
       { name: 'Archivo de Indias', coords: [-5.993, 37.3842], zoom: 17.8, bearing: 0 },
       { name: 'Universidad (antigua Fábrica de Tabacos)', coords: [-5.9893, 37.3799], zoom: 17.5, bearing: 330 },
+      // Hacia el este (Nervión): los jardines y el estadio (coordenadas de OpenStreetMap), antes de volver a la plaza de España
+      { name: 'Jardines de la Buhaira', coords: [-5.9801, 37.3827], zoom: 17.5, bearing: 250 },
+      { name: 'Estadio del Sevilla', coords: [-5.9706, 37.3841], zoom: 17.6, bearing: 300 },
       { name: 'Plaza de España', coords: [-5.9869, 37.3772], zoom: 17.2, bearing: 300 },
       { name: 'Parque de María Luisa', coords: [-5.9872, 37.3728], zoom: 17.2, bearing: 90 },
       // El puente levadizo del sur, sobre el río (coordenadas de OpenStreetMap)
