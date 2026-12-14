@@ -18,7 +18,7 @@ function gzipHeaders(req: IncomingMessage, res: ServerResponse, next: () => void
 
 export function cityTilesPlugin(): Plugin {
   return {
-    name: 'doce-recuerdos:city-tiles',
+    name: 'diez-recuerdos:city-tiles',
     configureServer(server) {
       server.middlewares.use(gzipHeaders)
     },

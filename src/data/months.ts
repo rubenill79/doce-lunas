@@ -126,7 +126,7 @@ export const MONTHS: MonthEntry[] = [
       'Aquí fue donde quedamos por primera vez. Hace un año, en este mismo banco, y los dos tan tímidos que cuesta creerlo viéndonos ahora.',
       'Hasta que me diste un beso. Un solo beso, y me enamoró. No hizo falta nada más.',
       'Ha pasado un año desde aquel día y no se parece a nada de lo que imaginé entonces: un año de irnos conociendo, de reírnos, de días normales que contigo dejan de serlo y de ir perdiendo poco a poco la vergüenza.',
-      'Estos doce recuerdos son un paseo por ese año. Empiezo por este banco porque es donde empezó todo, y cada día se abrirá uno nuevo.',
+      'Estos diez recuerdos son un paseo por ese año. Empiezo por este banco porque es donde empezó todo, y cada día se abrirá uno nuevo.',
       'Gracias por aquel beso, y por todo lo que vino después.',
     ].join('\n\n'),
     camera: { pitch: 45, facing: 30 },
@@ -375,18 +375,16 @@ export const MONTHS: MonthEntry[] = [
       { name: 'Universidad (antigua Fábrica de Tabacos)', coords: [-5.9893, 37.3799], zoom: 17.5, bearing: 330 },
       // Hacia el este (Nervión): los jardines y el estadio (coordenadas de OpenStreetMap), antes de volver a la plaza de España
       { name: 'Jardines de la Buhaira', coords: [-5.9801, 37.3827], zoom: 17.5, bearing: 250 },
-      { name: 'Estadio del Sevilla', coords: [-5.9706, 37.3841], zoom: 17.6, bearing: 300 },
+      // Desde el sur y alejado: a zoom 17,6 solo cabía el césped; a 16,6 se ve el estadio entero con su entorno
+      { name: 'Estadio del Sevilla', coords: [-5.9706, 37.3841], zoom: 16.6, bearing: 0 },
       { name: 'Plaza de España', coords: [-5.9869, 37.3772], zoom: 17.2, bearing: 300 },
       { name: 'Parque de María Luisa', coords: [-5.9872, 37.3728], zoom: 17.2, bearing: 90 },
-      // El puente levadizo del sur, sobre el río (coordenadas de OpenStreetMap)
-      { name: 'Puente de las Delicias', coords: [-5.9924, 37.3676], zoom: 17.2, bearing: 20 },
+      // El puente levadizo del sur, sobre el río (coordenadas de OpenStreetMap). Mirando al este (casi a lo largo del puente, que va de este a
+      // oeste) cruza en diagonal con el puente del tren al lado; desde el sur (rumbo 20) solo se veía una raya sobre el agua
+      { name: 'Puente de las Delicias', coords: [-5.993, 37.3676], zoom: 17.8, bearing: 80 },
       { name: 'Torre del Oro', coords: [-5.9965, 37.3824], zoom: 18, bearing: 330 },
-      { name: 'Centro comercial Torre Sevilla', coords: [-6.0095, 37.3923], zoom: 17.3, bearing: 160 },
+      // Mirando al sur: el centro comercial entero (sus dos alas curvas) y la torre de oficinas detrás; más cerca la torre quedaba fuera
+      { name: 'Centro comercial Torre Sevilla', coords: [-6.0095, 37.3921], zoom: 16.8, bearing: 180 },
     ],
-  },
-  placeholder(11, nearCenter(15000, 3000), { scale: 150 }),
-  {
-    ...placeholder(12, nearCenter(-12000, 8000), { url: 'models/busstop.glb', scale: 5 }),
-    camera: { facing: 30 },
   },
 ]

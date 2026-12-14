@@ -120,7 +120,7 @@ function isLocalSameOrigin(req: IncomingMessage): boolean {
 
 export function placesPlugin(): Plugin {
   return {
-    name: 'doce-recuerdos:places',
+    name: 'diez-recuerdos:places',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use(ENDPOINT, (req, res) => {
