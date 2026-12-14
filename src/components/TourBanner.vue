@@ -42,6 +42,10 @@ const tour = useTourStore()
   transform: translateX(-50%);
 }
 
+.info {
+  min-width: 0;
+}
+
 small {
   display: block;
   opacity: 0.65;
@@ -64,8 +68,11 @@ strong {
   margin-top: 0.5rem;
 }
 
+/* Las rayitas se reparten el ancho que haya (con muchas paradas se estrechan) para que nunca empujen el botón fuera de la tarjeta */
 .dots span {
-  width: 1.1rem;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 1.4rem;
   height: 4px;
   border-radius: 2px;
   background: rgb(255 255 255 / 0.18);

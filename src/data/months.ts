@@ -372,8 +372,6 @@ export const MONTHS: MonthEntry[] = [
       { name: 'Catedral y Giralda', coords: [-5.993, 37.386], zoom: 17.5, bearing: 60 },
       { name: 'Barrio de Santa Cruz', coords: [-5.9886, 37.3862], zoom: 17.8, bearing: 120 },
       { name: 'Real Alcázar', coords: [-5.9905, 37.3836], zoom: 17.5, bearing: 200 },
-      // Desde el sur mirando al norte: el Archivo delante y la Giralda detrás
-      { name: 'Archivo de Indias', coords: [-5.993, 37.3842], zoom: 17.8, bearing: 0 },
       { name: 'Universidad (antigua Fábrica de Tabacos)', coords: [-5.9893, 37.3799], zoom: 17.5, bearing: 330 },
       // Hacia el este (Nervión): los jardines y el estadio (coordenadas de OpenStreetMap), antes de volver a la plaza de España
       { name: 'Jardines de la Buhaira', coords: [-5.9801, 37.3827], zoom: 17.5, bearing: 250 },
